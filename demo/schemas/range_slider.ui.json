@@ -1,0 +1,46 @@
+{
+  "ui:layout": [
+    {
+      "type": "Group",
+      "label": "1 · Обе границы на месте — слайдер",
+      "elements": ["score", "dose_ml", "priority", "shoe_size", "completion"]
+    },
+    {
+      "type": "Group",
+      "label": "2 · Слайдеру негде ходить — остаётся number input",
+      "elements": ["age", "fractional_step", "single_position"]
+    }
+  ],
+  "score": {
+    "ui:widget": "range",
+    "ui:help": "Integer без multipleOf — шаг 1. Поле обязательное: пока ползунок не двинут, оно пустое — рядом горит «—», Submit заблокирован. Вернуть ползунок в пустое состояние умеет только Reset"
+  },
+  "dose_ml": {
+    "ui:widget": "range",
+    "ui:help": "Number с multipleOf: 0.25 — дробные позиции. Без multipleOf шаг был бы 1, и на 0.5–2 остались бы только 1 и 2"
+  },
+  "priority": {
+    "ui:widget": "range",
+    "ui:help": "exclusiveMinimum и exclusiveMaximum округляются внутрь: ползунок ходит по 1–4, сами 0 и 5 ему недоступны"
+  },
+  "shoe_size": {
+    "ui:widget": "range",
+    "ui:help": "Нижняя граница 35 не кратна шагу 2 и уходит вверх до 36: ползунок ходит по чётным 36–46. default: 40 сразу ставит его на место"
+  },
+  "completion": {
+    "ui:widget": "range",
+    "ui:help": "Браузер игнорирует readonly у range — поле с readOnly из схемы рендерится отключённым слайдером, значение из default остаётся"
+  },
+  "age": {
+    "ui:widget": "range",
+    "ui:help": "Нет maximum — остаётся number input: диапазон по умолчанию не подставляется"
+  },
+  "fractional_step": {
+    "ui:widget": "range",
+    "ui:help": "Integer с дробным multipleOf: шаг 1.5 дал бы позиции 1.5 и 4.5 рядом с 0 и 3, а integer их отвергает — остаётся number input"
+  },
+  "single_position": {
+    "ui:widget": "range",
+    "ui:help": "minimum и maximum совпадают — единственная позиция 3. Ползунок, которому некуда двигаться, нельзя и заполнить — остаётся number input"
+  }
+}

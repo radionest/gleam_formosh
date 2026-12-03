@@ -85,6 +85,7 @@ pub fn init(_) -> #(Model, effect.Effect(Msg)) {
     "carcinomatosis_review.json",
     "carcinomatosis_radiology.json",
     "widgets_demo.json",
+    "range_slider.json",
     "contact_form.json",
     "survey_form.json",
     "user_registration.json",

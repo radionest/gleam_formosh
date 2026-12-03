@@ -107,7 +107,7 @@ funnelled through one dispatcher:
 | `field_dispatcher.gleam` | **Single entry point** for any field at any depth. Picks the widget and wraps it with error/touched/readonly state. |
 | `layout.gleam` | Arranges a container's own fields per its `ui:layout` (`Row`/`Group` nodes around leaves); called from `view.gleam` (root), `object_field.gleam` (nested objects), and `array_field.gleam` (array rows). |
 | `string_field.gleam` | Text, textarea, email, url, date, time, password, date-time (text); the enum radios/select for every field type (string, number/integer with `enum`/`oneOf` options, typeless); also renders the `uniqueItems` option-array checkbox group. |
-| `number_field.gleam` | Number input (with `step` from `multipleOf`) for numbers without `enum`/`oneOf` options. |
+| `number_field.gleam` | Number input (with `step` from `multipleOf`) for numbers without `enum`/`oneOf` options; `ui:widget: "range"` turns a field bounded on both ends into a slider whose every position is a multiple of its step. |
 | `boolean_field.gleam` | Yes/No radios. (A toggle renderer exists in the module, but the dispatcher does not route to it yet — `ROADMAP.md`.) |
 | `array_field.gleam` | Dynamic list with add/remove/move controls. |
 | `array_collapse.gleam` | Pure collapse-completed logic for `array_field.gleam`: `ui:options` parsing, the completed predicate, summary-text assembly. No Lustre dependency, mirroring the `swipe_review` / `swipe_review_field` split. |

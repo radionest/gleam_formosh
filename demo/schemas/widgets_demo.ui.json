@@ -45,7 +45,8 @@
     "ui:help": "По умолчанию был бы select (7 опций) — UiSchema форсирует radio"
   },
   "team_size": {
-    "ui:placeholder": "1—500"
+    "ui:widget": "range",
+    "ui:help": "integer с minimum и maximum — ui:widget=\"range\" превращает его в слайдер"
   },
   "internal_id": {
     "ui:widget": "hidden"

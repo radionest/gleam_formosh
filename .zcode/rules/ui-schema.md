@@ -32,6 +32,10 @@ Full reference: `docs/reference/ui-schema.md`.
 - `ui:accept` / `ui:maxFileSize` are only honoured when
   `ui:widget: "image-upload"` is set. Without the widget hint they are
   silently dropped (the `UploadConfig` is not emitted).
+- `ui:widget: "range"` turns a bounded `number` / `integer` field into a
+  native slider (widget-choice rule: `.zcode/rules/rendering.md`); a
+  read-only slider is `disabled` — a range input ignores `readonly`. See
+  `docs/reference/widgets.md#slider-uiwidget-range`.
 - `ui:layout` arranges a container's fields into `Row`/`Group` nodes instead
   of one field per row; leaves are single-segment child names — a `.` is
   rejected and reserved for future path addressing — and it has no effect in

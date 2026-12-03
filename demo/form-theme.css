@@ -86,6 +86,12 @@ formosh-form::part(select) {
     background-position: right 14px center;
 }
 
+/* range slider (ui:widget: "range") — accent-color reaches the native
+   thumb through ::part(); a custom thumb needs an adopted class rule */
+formosh-form::part(range) { display: flex; align-items: center; gap: 12px; }
+formosh-form::part(range-input) { flex: 1; accent-color: var(--magenta); }
+formosh-form::part(range-value) { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+
 /* checkbox / radio groups */
 formosh-form::part(radio-group),
 formosh-form::part(checkbox-group) { display: flex; flex-direction: column; gap: 9px; }
