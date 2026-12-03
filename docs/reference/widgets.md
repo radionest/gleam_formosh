@@ -229,12 +229,19 @@ positions the schema admits, which takes more than the hint:
   input is never empty, so the thumb has to sit somewhere; the model stays
   empty until it is moved, and a required slider blocks Submit exactly like
   an empty required field. Nothing clears a slider back to empty except
-  Reset.
+  Reset. The input carries the readout as its `aria-describedby`, so the
+  readout — `—` included — is exposed to assistive tech as its description.
+- **A stored value off the grid is read out as stored.** A thumb can only
+  sit on a grid position, so `2.5` sent in `initial-values` for a
+  whole-number slider shows `2.5` in the readout while the browser parks the
+  thumb on the nearest position; the first move replaces the value.
 - **The model updates on every move** (the `input` event), so validation
   and `formosh-change` fire as the thumb travels, the way they do per
   keystroke in a text field.
 - **A read-only slider is disabled**: the browser ignores `readonly` on a
   range input. `ui:placeholder` has no effect.
+- **`required` is set as on any input**, so `[required]` CSS reaches it. It
+  never fails natively — a range input is never empty.
 
 In [review mode](#read-only-review-mode) the value renders as plain text
 like any number. Parts: `range`, `range-input`, `range-value` — see

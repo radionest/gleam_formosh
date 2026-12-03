@@ -246,7 +246,9 @@ fn last_position(bound: Bound, step: Float) -> Float {
 /// A range input is never empty — left without a value, the browser parks
 /// the thumb in the middle of the track — so an unset field is drawn at the
 /// first position and stays unset in the model until the user moves the
-/// thumb; the readout is what tells the two apart. The browser ignores
+/// thumb; the readout is what tells the two apart, which is why the input
+/// carries it as its description. `required` is set as on any input, for
+/// `[required]` CSS — it can never fail natively. The browser ignores
 /// `readonly` on a range input, so a read-only field is disabled instead.
 fn render_range(ctx: FieldRenderCtx, grid: RangeGrid) -> Element(FormMsg) {
   let value = field_common.extract_number_value(ctx.value)
@@ -263,6 +265,7 @@ fn render_range(ctx: FieldRenderCtx, grid: RangeGrid) -> Element(FormMsg) {
     "" -> "—"
     _ -> value
   }
+  let readout_id = path.to_string(ctx.path) <> "-range-value"
 
   field_common.field_wrapper(
     ctx,
@@ -283,6 +286,8 @@ fn render_range(ctx: FieldRenderCtx, grid: RangeGrid) -> Element(FormMsg) {
             attribute.step(float.to_string(grid.step)),
             attribute.class("formosh-range-input"),
             attribute.attribute("part", "range-input"),
+            attribute.attribute("aria-describedby", readout_id),
+            attribute.required(ctx.is_required),
             attribute.disabled(ctx.is_disabled || ctx.is_readonly),
             // Live on every move: the readout beside the thumb has to
             // track it, and a thumb has no half-typed state to protect.
@@ -294,6 +299,7 @@ fn render_range(ctx: FieldRenderCtx, grid: RangeGrid) -> Element(FormMsg) {
         )),
         html.span(
           [
+            attribute.id(readout_id),
             attribute.class("formosh-range-value"),
             attribute.attribute("part", "range-value"),
           ],

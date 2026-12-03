@@ -105,6 +105,13 @@ pub fn range_renders_slider_on_both_bounds_test() {
   html |> string.contains("max=\"5.0\"") |> should.be_true
   html |> string.contains("step=\"1.0\"") |> should.be_true
   html |> string.contains("type=\"number\"") |> should.be_false
+  html |> string.contains(" required") |> should.be_false
+  // The readout is the input's description: it is the only place an unset
+  // slider differs from one set to its first position.
+  html
+  |> string.contains("aria-describedby=\"n-range-value\"")
+  |> should.be_true
+  html |> string.contains("id=\"n-range-value\"") |> should.be_true
 }
 
 pub fn range_needs_both_bounds_test() {
@@ -251,6 +258,19 @@ pub fn range_readonly_field_is_disabled_test() {
   html |> string.contains("type=\"range\"") |> should.be_true
   html |> string.contains(" disabled") |> should.be_true
   html |> string.contains("readonly=\"readonly\"") |> should.be_false
+}
+
+pub fn range_marks_a_required_field_test() {
+  let assert Ok(schema) =
+    parser.parse_schema(
+      "{\"type\": \"object\", \"properties\": {\"n\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 5}}, \"required\": [\"n\"]}",
+    )
+  let assert Ok(ui) = ui_parser.parse("{\"n\":{\"ui:widget\":\"range\"}}")
+  model.init_with_full_config(schema, None, True, dict.new(), ui)
+  |> view.view
+  |> element.to_string
+  |> string.contains(" required")
+  |> should.be_true
 }
 
 pub fn range_yields_to_enum_options_test() {
