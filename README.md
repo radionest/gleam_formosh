@@ -368,6 +368,7 @@ The widget is chosen automatically based on schema:
 | `string` + `format: "date-time"` | text input — deliberately not wired (see `ROADMAP.md`) |
 | `number` / `integer` | number input (with `step` from `multipleOf`) |
 | `number` / `integer` + `enum` or `oneOf` with const/title | radio buttons (≤5) or select (>5), storing the typed const |
+| `number` / `integer` + `ui:widget: "range"` + both `minimum` and `maximum` | slider (native range input) with a value readout; without both bounds the number input stays — [details](docs/reference/widgets.md#slider-uiwidget-range) |
 | `boolean` | Yes/No radio buttons |
 | `array` | dynamic list with add/remove controls |
 | `array` + `uniqueItems` + scalar `enum`/`oneOf` items | checkbox group (one checkbox per option) |

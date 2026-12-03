@@ -1,28 +1,39 @@
 /// Number and integer field renderer.
 ///
 /// Renders numeric input fields for both integer and floating-point types
-/// with min/max/step constraints from the schema.
+/// with min/max/step constraints from the schema. `ui:widget: "range"` turns
+/// a bounded field into a native slider (`render_range`).
 import formosh/fields/field_common.{type FieldRenderCtx}
 import formosh/form/model.{type FormMsg, UpdateFieldPath}
 import formosh/form/path
 import formosh/schema/types
+import gleam/bool
 import gleam/float
 import gleam/int
 import gleam/list
-import gleam/option.{None, Some}
+import gleam/option.{type Option, None, Some}
 import lustre/attribute
 import lustre/element.{type Element}
 import lustre/element/html
 import lustre/event
 
-/// Render a number or integer input field.
+/// Render a number or integer field: the slider where `ui:widget: "range"`
+/// finds a grid the schema bounds on both ends, else the number input.
+pub fn render(ctx: FieldRenderCtx) -> Element(FormMsg) {
+  case range_grid(ctx) {
+    Some(grid) -> render_range(ctx, grid)
+    None -> render_number_input(ctx)
+  }
+}
+
+/// Render the number input.
 ///
 /// ## Features
 /// - Integer vs decimal input (step="1" vs step="any")
 /// - Min/max value constraints from schema
 /// - Exclusive min/max handling
 /// - Multiple-of (step) constraints
-pub fn render(ctx: FieldRenderCtx) -> Element(FormMsg) {
+fn render_number_input(ctx: FieldRenderCtx) -> Element(FormMsg) {
   let is_integer = case ctx.property.field_type {
     Some(types.IntegerType) -> True
     _ -> False
@@ -88,6 +99,203 @@ pub fn render(ctx: FieldRenderCtx) -> Element(FormMsg) {
       ),
       field_common.render_help_text(ctx.property, ctx.hints),
     ],
+  )
+}
+
+/// The positions a slider's thumb can take: every multiple of `step` from
+/// `lower` up to `upper`, both included.
+type RangeGrid {
+  RangeGrid(lower: Float, upper: Float, step: Float)
+}
+
+/// One end of the range a schema bounds a field with.
+type Bound {
+  Inclusive(Float)
+  Exclusive(Float)
+}
+
+/// The grid the `ui:widget: "range"` slider moves on, or `None` to keep the
+/// number input. A slider only earns its place where every position it
+/// offers satisfies the schema: the field needs both bounds, and they need
+/// to leave at least one multiple of the step between them.
+///
+/// The grid is anchored at 0, where `multipleOf` anchors it. The step is
+/// `multipleOf`, or 1 without one — so a slider without `multipleOf` moves
+/// in whole numbers whatever the type.
+fn range_grid(ctx: FieldRenderCtx) -> Option(RangeGrid) {
+  use <- bool.guard(ctx.hints.widget != Some(types.CustomWidget("range")), None)
+  case ctx.property.number_constraints {
+    Some(constraints) ->
+      case grid_step(ctx.property.field_type, constraints.multiple_of) {
+        Some(step) -> grid_between(constraints, step)
+        None -> None
+      }
+    None -> None
+  }
+}
+
+/// The multiples of `step` inside the schema's bounds — `None` when either
+/// bound is missing or they leave no multiple between them.
+fn grid_between(
+  constraints: types.NumberConstraints,
+  step: Float,
+) -> Option(RangeGrid) {
+  case lower_bound(constraints), upper_bound(constraints) {
+    Some(lower), Some(upper) -> {
+      let lower = first_position(lower, step)
+      let upper = last_position(upper, step)
+      case lower <=. upper {
+        True -> Some(RangeGrid(lower:, upper:, step:))
+        False -> None
+      }
+    }
+    _, _ -> None
+  }
+}
+
+/// The tighter of `minimum` and `exclusiveMinimum`; `None` when the schema
+/// leaves the field unbounded below.
+fn lower_bound(constraints: types.NumberConstraints) -> Option(Bound) {
+  case constraints.minimum, constraints.exclusive_minimum {
+    Some(min), Some(ex) ->
+      case ex >=. min {
+        True -> Some(Exclusive(ex))
+        False -> Some(Inclusive(min))
+      }
+    Some(min), None -> Some(Inclusive(min))
+    None, Some(ex) -> Some(Exclusive(ex))
+    None, None -> None
+  }
+}
+
+/// The tighter of `maximum` and `exclusiveMaximum`; `None` when the schema
+/// leaves the field unbounded above.
+fn upper_bound(constraints: types.NumberConstraints) -> Option(Bound) {
+  case constraints.maximum, constraints.exclusive_maximum {
+    Some(max), Some(ex) ->
+      case ex <=. max {
+        True -> Some(Exclusive(ex))
+        False -> Some(Inclusive(max))
+      }
+    Some(max), None -> Some(Inclusive(max))
+    None, Some(ex) -> Some(Exclusive(ex))
+    None, None -> None
+  }
+}
+
+/// Slider step: `multipleOf` where it is a grid the native stepper can walk,
+/// else 1. A non-positive `multipleOf` constrains nothing (same reading as
+/// `get_number_constraints_attributes`). A fractional one on an integer
+/// field admits only its whole multiples — every third integer for 1.5 —
+/// which stepping from zero by `multipleOf` can never hit.
+fn grid_step(
+  field_type: Option(types.FieldType),
+  multiple_of: Option(Float),
+) -> Option(Float) {
+  case multiple_of {
+    Some(multiple) if multiple >. 0.0 ->
+      case field_type == Some(types.IntegerType), is_whole(multiple) {
+        True, False -> None
+        _, _ -> Some(multiple)
+      }
+    _ -> Some(1.0)
+  }
+}
+
+fn is_whole(value: Float) -> Bool {
+  float.loosely_equals(
+    value,
+    int.to_float(float.round(value)),
+    tolerating: 1.0e-8,
+  )
+}
+
+/// First multiple of `step` the bound admits.
+fn first_position(bound: Bound, step: Float) -> Float {
+  case bound {
+    Inclusive(value) -> align_lower_bound(value, step, exclusive: False)
+    Exclusive(value) -> align_lower_bound(value, step, exclusive: True)
+  }
+}
+
+/// Last multiple of `step` the bound admits — the mirror of
+/// `align_lower_bound`. Off the grid, the bound already sits past the last
+/// multiple either way; on it, only an exclusive bound has to step back.
+fn last_position(bound: Bound, step: Float) -> Float {
+  let value = case bound {
+    Inclusive(value) -> value
+    Exclusive(value) -> value
+  }
+  let ratio = value /. step
+  let nearest = int.to_float(float.round(ratio))
+  case bound, float.loosely_equals(ratio, nearest, tolerating: 1.0e-8) {
+    Inclusive(_), True -> value
+    Exclusive(_), True -> { nearest -. 1.0 } *. step
+    _, False -> float.floor(ratio) *. step
+  }
+}
+
+/// The slider for a `ui:widget: "range"` field, with its value read out
+/// beside it.
+///
+/// A range input is never empty — left without a value, the browser parks
+/// the thumb in the middle of the track — so an unset field is drawn at the
+/// first position and stays unset in the model until the user moves the
+/// thumb; the readout is what tells the two apart. The browser ignores
+/// `readonly` on a range input, so a read-only field is disabled instead.
+fn render_range(ctx: FieldRenderCtx, grid: RangeGrid) -> Element(FormMsg) {
+  let value = field_common.extract_number_value(ctx.value)
+  let drawn = case value {
+    "" -> float.to_string(grid.lower)
+    _ -> value
+  }
+  let autofocus_attrs = case ctx.hints.autofocus {
+    Some(True) -> [attribute.attribute("autofocus", "")]
+    _ -> []
+  }
+  let is_integer = ctx.property.field_type == Some(types.IntegerType)
+  let readout = case value {
+    "" -> "—"
+    _ -> value
+  }
+
+  field_common.field_wrapper(
+    ctx,
+    html.div(
+      [
+        attribute.class("formosh-range"),
+        attribute.attribute("part", "range"),
+      ],
+      [
+        html.input(list.append(
+          [
+            attribute.id(path.to_string(ctx.path)),
+            attribute.name(path.get_field_name(ctx.path)),
+            attribute.type_("range"),
+            attribute.value(drawn),
+            attribute.min(float.to_string(grid.lower)),
+            attribute.max(float.to_string(grid.upper)),
+            attribute.step(float.to_string(grid.step)),
+            attribute.class("formosh-range-input"),
+            attribute.attribute("part", "range-input"),
+            attribute.disabled(ctx.is_disabled || ctx.is_readonly),
+            // Live on every move: the readout beside the thumb has to
+            // track it, and a thumb has no half-typed state to protect.
+            event.on_input(fn(val) {
+              handle_number_input(ctx.path, val, is_integer)
+            }),
+          ],
+          autofocus_attrs,
+        )),
+        html.span(
+          [
+            attribute.class("formosh-range-value"),
+            attribute.attribute("part", "range-value"),
+          ],
+          [html.text(readout)],
+        ),
+      ],
+    ),
   )
 }
 

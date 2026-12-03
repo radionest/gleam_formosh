@@ -31,10 +31,12 @@ flowchart TD
     W -- "ImageUploadWidget" --> IU["image upload"]
     W -- "SwipeReviewWidget" --> SR["swipe-review"]
     W -- "CustomWidget / none" --> T{"field_type"}
-    T -- "StringType" --> S["string field renderer<br/>(the only one that reads CustomWidget names)"]
+    T -- "StringType" --> S["string field renderer<br/>(reads CustomWidget names)"]
     T -- "NumberType / IntegerType" --> NO{"enum_values / oneOf<br/>const+title options?"}
     NO -- "yes" --> EN
-    NO -- "no" --> NUM["number input (step from multipleOf)"]
+    NO -- "no" --> RG{"ui:widget range<br/>and both bounds?"}
+    RG -- "yes" --> RANGE["slider (native range input)"]
+    RG -- "no" --> NUM["number input (step from multipleOf)"]
     T -- "BooleanType" --> B["Yes/No radio group"]
     T -- "ArrayType" --> AU{"uniqueItems + scalar items<br/>with enum / oneOf options?"}
     AU -- "yes" --> CB["checkbox group"]
@@ -55,9 +57,10 @@ Five consequences of this order:
   the type-derived widget.
 - `CustomWidget` names do **not** short-circuit dispatch — they ride along
   into the type-based renderer. The **string** renderer reads all of
-  `"textarea"`, `"select"`, `"radio"`, `"password"`; the enum widget reads
-  `"select"` / `"radio"` on any field type, `oneOf` included.
-  `ui:widget: "textarea"` on a number field is silently ignored.
+  `"textarea"`, `"select"`, `"radio"`, `"password"` and the **number**
+  renderer reads `"range"`; the enum widget reads `"select"` / `"radio"` on
+  any field type, `oneOf` included. `ui:widget: "textarea"` on a number
+  field is silently ignored.
 - If a property has no `type` but does have `enum` / `oneOf`, it still
   renders as the enum widget, radio or select (the fallback branch is how
   typeless enums work).
@@ -193,6 +196,45 @@ in `number_field.gleam`: exclusive bounds are epsilon-adjusted by
 satisfying multiple so the native stepper only produces schema-valid
 values). Authoritative validation still runs in the update loop, not in
 the browser.
+
+### Slider (`ui:widget: "range"`)
+
+`"range"` on a `number` / `integer` field renders a native
+`<input type="range">` with the current value read out beside it. An enum
+field keeps its radio or select — options win. A slider only shows
+positions the schema admits, which takes more than the hint:
+
+- **Both bounds.** `minimum` and `maximum`, inclusive or exclusive. A field
+  missing either keeps the number input — the hint is silently ignored, no
+  native 0–100 default is assumed. Where an inclusive and an exclusive
+  bound are both present, the tighter one counts.
+- **Step.** `multipleOf`, else 1 — anchored at 0 like `multipleOf` itself,
+  so a slider without `multipleOf` moves in whole numbers whatever the
+  type. An integer field with a fractional `multipleOf` keeps the number
+  input: only its whole multiples are valid (every third integer for
+  `1.5`), a grid the native stepper cannot walk.
+- **Bounds round inward.** The thumb's first position is the first multiple
+  of the step that satisfies the lower bound, its last the last multiple
+  that satisfies the upper one. `{integer, exclusiveMinimum: 0,
+  exclusiveMaximum: 5}` slides over 1–4, `{integer, minimum: 1.5, maximum:
+  4.5}` over 2–4, `{number, minimum: 1, maximum: 9, multipleOf: 2}` over
+  2–8. If no multiple of the step lies between the bounds
+  (`{integer, minimum: 3, exclusiveMaximum: 3}`), the field keeps the
+  number input.
+- **An unset field is drawn at the first position and reads `—`.** A range
+  input is never empty, so the thumb has to sit somewhere; the model stays
+  empty until it is moved, and a required slider blocks Submit exactly like
+  an empty required field. Nothing clears a slider back to empty except
+  Reset.
+- **The model updates on every move** (the `input` event), so validation
+  and `formosh-change` fire as the thumb travels, the way they do per
+  keystroke in a text field.
+- **A read-only slider is disabled**: the browser ignores `readonly` on a
+  range input. `ui:placeholder` has no effect.
+
+In [review mode](#read-only-review-mode) the value renders as plain text
+like any number. Parts: `range`, `range-input`, `range-value` — see
+[Styling](../guides/styling.md#slider-uiwidget-range).
 
 ## Boolean fields
 
@@ -454,8 +496,8 @@ the dispatcher checks first, and keeps presentation out of the data schema:
 ```
 
 Recognised values: `"image-upload"`, `"swipe-review"`, `"hidden"`,
-`"textarea"`, `"select"`, `"radio"`, `"password"`. Unknown values fall
-through as `CustomWidget(raw)` so you can prototype without a parser
+`"textarea"`, `"select"`, `"radio"`, `"password"`, `"range"`. Unknown values
+fall through as `CustomWidget(raw)` so you can prototype without a parser
 change.
 
 `ui:widget` is the only override: the schema-node extensions were removed
@@ -467,8 +509,8 @@ in v0.11 — see [Removed `x-*` extensions](ui-schema.md#removed-x--extensions-v
 that isn't a recognised first-class variant becomes a `CustomWidget("…")`
 and reaches the renderer as a plain string. The string renderers already
 dispatch on four of these (`"textarea"`, `"select"`, `"radio"`,
-`"password"`); a custom renderer can read `ctx.hints.widget` and do its
-own dispatch from there.
+`"password"`) and the number renderer on `"range"`; a custom renderer can
+read `ctx.hints.widget` and do its own dispatch from there.
 
 ## Where to look in source
 
@@ -476,6 +518,7 @@ own dispatch from there.
 |---------|------|
 | Top-level dispatch (widget → type → enum fallback) | `src/formosh/fields/field_dispatcher.gleam` |
 | String sub-decision (oneOf / enum / textarea / input) | `src/formosh/fields/string_field.gleam` |
+| Number input and `ui:widget: "range"` slider (grid from the bounds) | `src/formosh/fields/number_field.gleam` |
 | HTML `type` from `format` | `string_field.get_input_type` |
 | Array container + add/remove gating | `src/formosh/fields/array_field.gleam` |
 | Checkbox group (`uniqueItems` option arrays) | `string_field.render_checkboxes`; trigger `types.is_multi_select` |

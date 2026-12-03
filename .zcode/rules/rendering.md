@@ -27,6 +27,11 @@ When creating or modifying field renderers, follow these business logic rules:
   (e.g. `maxItems`) there too — see `widget_msg.ToggleOption`
 - Objects render as nested fieldset with proper indentation
 - Numbers with `multipleOf` set the step attribute
+- `ui:widget: "range"` on a number renders a slider only where the schema
+  bounds it on both ends and leaves a multiple of the step (`multipleOf`,
+  else 1) between the bounds; otherwise the number input stays
+  (`number_field.range_grid`). An unset slider is drawn at its first
+  position but leaves the model empty
 - Fields with `description` get help text below the input
 
 ## Docs
