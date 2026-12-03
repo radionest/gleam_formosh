@@ -213,6 +213,12 @@ yet reachable through `ui:widget` — see `ROADMAP.md`.)
 `image-remove`, `image-uploading`, `image-spinner`, `image-error`,
 `image-error-text`.
 
+**Slider** (`ui:widget: "range"`) — adds:
+`range` (the wrapper holding the input and its readout), `range-input` (the
+native `<input type="range">`), `range-value` (the readout beside it — the
+current value, or `—` while the field is unset). See
+[Slider](#slider-uiwidget-range) below.
+
 **Read-only (review) mode** — adds:
 `readonly-field`, `readonly-label`, `readonly-value`, `readonly-group`,
 `readonly-group-label`, `readonly-group-body`, `readonly-table`,
@@ -225,6 +231,60 @@ yet reachable through `ui:widget` — see `ROADMAP.md`.)
 `swipe-toggle`, `swipe-undo`, `swipe-fill`, `swipe-review-summary`,
 `swipe-review-title`, `swipe-review-list`, `swipe-review-row`,
 `swipe-review-zone`, `swipe-review-answer`.
+
+### Slider (`ui:widget: "range"`)
+
+The slider is a native `<input type="range">` (`range-input`) with its value
+read out beside it (`range-value`), inside a `range` wrapper. Formosh ships
+no slider styling of its own — the browser's native look is what you get.
+
+To recolour the native slider, one host rule is enough: `accent-color`
+applies to the input itself, which `::part()` does reach (web-component
+mode only, like every `::part()` rule).
+
+```css
+formosh-form::part(range)       { display: flex; align-items: center; gap: 12px; }
+formosh-form::part(range-input) { flex: 1; accent-color: #d6298e; }
+formosh-form::part(range-value) { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+```
+
+The thumb and the track are another matter. They are vendor pseudo-
+elements, and a host rule cannot follow `::part()` into one:
+`formosh-form::part(range-input)::-webkit-slider-thumb` and its
+`::-webkit-slider-runnable-track` sibling match nothing (pinned, by pixel
+comparison, in `e2e/range.e2e.test.mjs`). Write those rules against the
+class in a page stylesheet instead: parent sheets are auto-adopted into the
+shadow root ([§3](#3-parent-stylesheets-are-auto-adopted)), and the same
+rules serve a plain Lustre app unchanged.
+
+```css
+/* Page stylesheet — adopted into the shadow root. */
+.formosh-range-input { appearance: none; width: 100%; height: 1rem; }
+.formosh-range-input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: #d9d6e3;
+  border-radius: 2px;
+}
+.formosh-range-input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #d6298e;
+}
+/* Firefox names the same two parts differently. */
+.formosh-range-input::-moz-range-track { height: 4px; background: #d9d6e3; border-radius: 2px; }
+.formosh-range-input::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border: none;
+  border-radius: 50%;
+  background: #d6298e;
+}
+```
+
+The e2e suite runs Chromium only: the `::-webkit-` rules above are verified
+there, the `::-moz-` ones are not exercised.
 
 ### `array-item-body` — the fold
 
