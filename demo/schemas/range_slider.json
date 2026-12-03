@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/range_slider.schema.json",
+  "title": "Слайдер (ui:widget: \"range\")",
+  "description": "Каждое поле просит ui:widget=\"range\" в range_slider.ui.json. Слайдер достаётся только полям с обеими границами, между которыми помещаются хотя бы две позиции шага; остальным остаётся number input",
+  "type": "object",
+  "properties": {
+    "score": {
+      "type": "integer",
+      "title": "Оценка",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "dose_ml": {
+      "type": "number",
+      "title": "Доза, мл",
+      "minimum": 0.5,
+      "maximum": 2,
+      "multipleOf": 0.25
+    },
+    "priority": {
+      "type": "integer",
+      "title": "Приоритет",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 5
+    },
+    "shoe_size": {
+      "type": "integer",
+      "title": "Размер обуви",
+      "minimum": 35,
+      "maximum": 46,
+      "multipleOf": 2,
+      "default": 40
+    },
+    "completion": {
+      "type": "integer",
+      "title": "Выполнено, %",
+      "readOnly": true,
+      "minimum": 0,
+      "maximum": 100,
+      "default": 60
+    },
+    "age": {
+      "type": "integer",
+      "title": "Возраст",
+      "minimum": 0
+    },
+    "fractional_step": {
+      "type": "integer",
+      "title": "Integer с multipleOf 1.5",
+      "minimum": 0,
+      "maximum": 10,
+      "multipleOf": 1.5
+    },
+    "single_position": {
+      "type": "integer",
+      "title": "Одна позиция (3–3)",
+      "minimum": 3,
+      "maximum": 3
+    }
+  },
+  "required": ["score"]
+}

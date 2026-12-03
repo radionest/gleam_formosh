@@ -245,7 +245,9 @@ positions the schema admits, which takes more than the hint:
 
 In [review mode](#read-only-review-mode) the value renders as plain text
 like any number. Parts: `range`, `range-input`, `range-value` — see
-[Styling](../guides/styling.md#slider-uiwidget-range).
+[Styling](../guides/styling.md#slider-uiwidget-range). Every case above —
+the sliders and the fields that keep their number input — is collected in
+`demo/schemas/range_slider.json`, selectable in the `make demo` catalogue.
 
 ## Boolean fields
 
