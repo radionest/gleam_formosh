@@ -34,7 +34,7 @@ flowchart TD
     T -- "StringType" --> S["string field renderer<br/>(reads CustomWidget names)"]
     T -- "NumberType / IntegerType" --> NO{"enum_values / oneOf<br/>const+title options?"}
     NO -- "yes" --> EN
-    NO -- "no" --> RG{"ui:widget range<br/>and both bounds?"}
+    NO -- "no" --> RG{"ui:widget range,<br/>both bounds, 2+ positions?"}
     RG -- "yes" --> RANGE["slider (native range input)"]
     RG -- "no" --> NUM["number input (step from multipleOf)"]
     T -- "BooleanType" --> B["Yes/No radio group"]
@@ -185,7 +185,9 @@ single segment in place.
 ## Number fields
 
 A single number input — unless the field has `enum` or `oneOf` const+title
-options, which render the enum widget (see above). If `multipleOf` is set,
+options, which render the enum widget (see above), or asks for
+`ui:widget: "range"` with both bounds
+([slider](#slider-uiwidget-range), below). If `multipleOf` is set,
 it becomes the input `step` attribute (with the tolerant `1e-8` comparison
 applied during validation —
 see [Schema Keywords](schema-keywords.md#number-constraints)). `minimum` /
@@ -210,17 +212,19 @@ positions the schema admits, which takes more than the hint:
   bound are both present, the tighter one counts.
 - **Step.** `multipleOf`, else 1 — anchored at 0 like `multipleOf` itself,
   so a slider without `multipleOf` moves in whole numbers whatever the
-  type. An integer field with a fractional `multipleOf` keeps the number
-  input: only its whole multiples are valid (every third integer for
-  `1.5`), a grid the native stepper cannot walk.
+  type: to let fractions in, set `multipleOf`. An integer field with a
+  fractional `multipleOf` keeps the number input: stepping by it would put
+  non-integers among the positions (`1.5`, `4.5` beside `0`, `3`, `6` for
+  `multipleOf: 1.5`).
 - **Bounds round inward.** The thumb's first position is the first multiple
   of the step that satisfies the lower bound, its last the last multiple
   that satisfies the upper one. `{integer, exclusiveMinimum: 0,
   exclusiveMaximum: 5}` slides over 1–4, `{integer, minimum: 1.5, maximum:
   4.5}` over 2–4, `{number, minimum: 1, maximum: 9, multipleOf: 2}` over
-  2–8. If no multiple of the step lies between the bounds
-  (`{integer, minimum: 3, exclusiveMaximum: 3}`), the field keeps the
-  number input.
+  2–8. Fewer than two multiples of the step between the bounds and the
+  field keeps the number input — none, as in `{integer, minimum: 3,
+  exclusiveMaximum: 3}`, or exactly one, as in `{integer, minimum: 3,
+  maximum: 3}`: a thumb with nowhere to move could never be set.
 - **An unset field is drawn at the first position and reads `—`.** A range
   input is never empty, so the thumb has to sit somewhere; the model stays
   empty until it is moved, and a required slider blocks Submit exactly like

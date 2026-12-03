@@ -157,23 +157,40 @@ pub fn range_keeps_the_tighter_bound_test() {
   html |> string.contains("max=\"6.0\"") |> should.be_true
 }
 
-pub fn range_without_a_grid_position_keeps_number_input_test() {
-  let html =
-    render_range(
-      "{\"type\": \"integer\", \"minimum\": 3, \"exclusiveMaximum\": 3}",
-    )
-  html |> string.contains("type=\"number\"") |> should.be_true
-  html |> string.contains("type=\"range\"") |> should.be_false
+pub fn range_fewer_than_two_positions_keeps_number_input_test() {
+  // No multiple of the step between the bounds — or exactly one: a thumb
+  // with nowhere to move could never be set, and a required field behind
+  // it never satisfied.
+  let stuck = [
+    "{\"type\": \"integer\", \"minimum\": 3, \"exclusiveMaximum\": 3}",
+    "{\"type\": \"integer\", \"minimum\": 3, \"maximum\": 3}",
+    "{\"type\": \"number\", \"minimum\": 0, \"maximum\": 0.5}",
+    "{\"type\": \"integer\", \"exclusiveMinimum\": -3, \"exclusiveMaximum\": -1}",
+    "{\"type\": \"integer\", \"minimum\": 0, \"maximum\": 3, \"multipleOf\": 5}",
+  ]
+  list.each(stuck, fn(prop) {
+    let html = render_range(prop)
+    html |> string.contains("type=\"number\"") |> should.be_true
+    html |> string.contains("type=\"range\"") |> should.be_false
+  })
 }
 
 pub fn range_fractional_multiple_of_test() {
-  // Every integer is a multiple of 0.5 — no grid the native stepper can
-  // walk, so the number input stays.
+  // Half-steps would put 0.5, 1.5… among the positions, and an integer
+  // field rejects those — so the number input stays.
   let html =
     render_range(
       "{\"type\": \"integer\", \"minimum\": 0, \"maximum\": 10, \"multipleOf\": 0.5}",
     )
   html |> string.contains("type=\"number\"") |> should.be_true
+
+  // A multiple that is whole only within the integrality tolerance snaps to
+  // the integer it means instead of stepping through the fraction it carries.
+  let html =
+    render_range(
+      "{\"type\": \"integer\", \"minimum\": 0, \"maximum\": 10, \"multipleOf\": 1.99999999999}",
+    )
+  html |> string.contains("step=\"2.0\"") |> should.be_true
 
   let html =
     render_range(
@@ -182,6 +199,32 @@ pub fn range_fractional_multiple_of_test() {
   html |> string.contains("type=\"range\"") |> should.be_true
   html |> string.contains("step=\"0.5\"") |> should.be_true
   html |> string.contains("max=\"1.0\"") |> should.be_true
+}
+
+pub fn range_without_multiple_of_steps_by_one_whatever_the_type_test() {
+  // Whole numbers from zero: a fractional lower bound rounds up to the next
+  // one, 2.5 included.
+  let html =
+    render_range("{\"type\": \"number\", \"minimum\": 2.5, \"maximum\": 5}")
+  html |> string.contains("step=\"1.0\"") |> should.be_true
+  html |> string.contains("min=\"3.0\"") |> should.be_true
+  html |> string.contains("max=\"5.0\"") |> should.be_true
+}
+
+pub fn range_rounds_negative_bounds_inward_test() {
+  let html =
+    render_range(
+      "{\"type\": \"number\", \"minimum\": -5, \"maximum\": -1.5, \"multipleOf\": 0.5}",
+    )
+  html |> string.contains("min=\"-5.0\"") |> should.be_true
+  html |> string.contains("max=\"-1.5\"") |> should.be_true
+
+  let html =
+    render_range(
+      "{\"type\": \"integer\", \"minimum\": -4.5, \"maximum\": -0.5}",
+    )
+  html |> string.contains("min=\"-4.0\"") |> should.be_true
+  html |> string.contains("max=\"-1.0\"") |> should.be_true
 }
 
 pub fn range_empty_value_drawn_at_first_position_test() {

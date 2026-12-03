@@ -117,7 +117,8 @@ type Bound {
 /// The grid the `ui:widget: "range"` slider moves on, or `None` to keep the
 /// number input. A slider only earns its place where every position it
 /// offers satisfies the schema: the field needs both bounds, and they need
-/// to leave at least one multiple of the step between them.
+/// to leave at least two multiples of the step between them — a thumb with
+/// nowhere to move could never set a value.
 ///
 /// The grid is anchored at 0, where `multipleOf` anchors it. The step is
 /// `multipleOf`, or 1 without one — so a slider without `multipleOf` moves
@@ -135,7 +136,7 @@ fn range_grid(ctx: FieldRenderCtx) -> Option(RangeGrid) {
 }
 
 /// The multiples of `step` inside the schema's bounds — `None` when either
-/// bound is missing or they leave no multiple between them.
+/// bound is missing or fewer than two multiples lie between them.
 fn grid_between(
   constraints: types.NumberConstraints,
   step: Float,
@@ -144,7 +145,7 @@ fn grid_between(
     Some(lower), Some(upper) -> {
       let lower = first_position(lower, step)
       let upper = last_position(upper, step)
-      case lower <=. upper {
+      case lower <. upper {
         True -> Some(RangeGrid(lower:, upper:, step:))
         False -> None
       }
@@ -183,11 +184,11 @@ fn upper_bound(constraints: types.NumberConstraints) -> Option(Bound) {
   }
 }
 
-/// Slider step: `multipleOf` where it is a grid the native stepper can walk,
-/// else 1. A non-positive `multipleOf` constrains nothing (same reading as
-/// `get_number_constraints_attributes`). A fractional one on an integer
-/// field admits only its whole multiples — every third integer for 1.5 —
-/// which stepping from zero by `multipleOf` can never hit.
+/// Slider step: `multipleOf`, else 1. A non-positive `multipleOf`
+/// constrains nothing (same reading as `get_number_constraints_attributes`).
+/// A fractional one on an integer field has no grid to offer: stepping by it
+/// from zero puts non-integers among its positions (`1.5` and `4.5` beside
+/// `0`, `3`, `6` for `multipleOf: 1.5`), and an integer field rejects those.
 fn grid_step(
   field_type: Option(types.FieldType),
   multiple_of: Option(Float),
@@ -195,8 +196,12 @@ fn grid_step(
   case multiple_of {
     Some(multiple) if multiple >. 0.0 ->
       case field_type == Some(types.IntegerType), is_whole(multiple) {
+        // Snap to the integer it means: inside `is_whole`'s tolerance a
+        // multiple may still carry a fraction (1.99999999999), which the
+        // thumb would then emit and the field reject.
+        True, True -> Some(int.to_float(float.round(multiple)))
         True, False -> None
-        _, _ -> Some(multiple)
+        False, _ -> Some(multiple)
       }
     _ -> Some(1.0)
   }
