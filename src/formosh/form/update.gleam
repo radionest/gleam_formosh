@@ -19,6 +19,8 @@ import formosh/form/widget_msg.{
   ImageRequested, ImageStarted, ImageUpload, SwipeReview,
   ToggleCollapseCompleted, ToggleHideAnswered, ToggleOption, ToggleRowExpanded,
 }
+import formosh/i18n
+import formosh/i18n/key
 import formosh/schema/conditional_resolver
 import formosh/schema/properties
 import formosh/schema/types.{type Value}
@@ -1021,30 +1023,46 @@ fn submit_form_effect(model: FormModel) -> Effect(FormMsg) {
           rsvp.post(
             url,
             json_data,
-            rsvp.expect_any_response(handle_http_response),
+            rsvp.expect_any_response(fn(resp) {
+              handle_http_response(resp, model.messages)
+            }),
           )
         "PUT" ->
           rsvp.put(
             url,
             json_data,
-            rsvp.expect_any_response(handle_http_response),
+            rsvp.expect_any_response(fn(resp) {
+              handle_http_response(resp, model.messages)
+            }),
           )
         "PATCH" ->
           rsvp.patch(
             url,
             json_data,
-            rsvp.expect_any_response(handle_http_response),
+            rsvp.expect_any_response(fn(resp) {
+              handle_http_response(resp, model.messages)
+            }),
           )
         "GET" ->
           // For GET, we would need to add query params - not implemented yet
           effect.from(fn(dispatch) {
-            dispatch(FormSubmitted(Error("GET method not yet supported")))
+            dispatch(
+              FormSubmitted(
+                Error(i18n.t(model.messages, key.SubmitGetNotSupported)),
+              ),
+            )
             Nil
           })
         _ ->
           effect.from(fn(dispatch) {
             dispatch(
-              FormSubmitted(Error("Unsupported HTTP method: " <> method)),
+              FormSubmitted(
+                Error(
+                  i18n.tf(model.messages, key.SubmitUnsupportedMethod, [
+                    #("method", method),
+                  ]),
+                ),
+              ),
             )
             Nil
           })
@@ -1065,7 +1083,7 @@ fn submit_form_effect(model: FormModel) -> Effect(FormMsg) {
     Some(NoSubmit) | None -> {
       // No submission configured - just mark as successful
       effect.from(fn(dispatch) {
-        dispatch(FormSubmitted(Ok("Form validated successfully")))
+        dispatch(FormSubmitted(Ok(i18n.t(model.messages, key.SubmitValidated))))
         Nil
       })
     }
@@ -1075,23 +1093,36 @@ fn submit_form_effect(model: FormModel) -> Effect(FormMsg) {
 /// Handle HTTP response from form submission.
 fn handle_http_response(
   result: Result(response.Response(String), rsvp.Error),
+  messages: i18n.Messages,
 ) -> FormMsg {
   case result {
     Ok(resp) -> {
       // Check status code for success
       case resp.status >= 200 && resp.status < 300 {
         True -> FormSubmitted(Ok(resp.body))
-        False -> FormSubmitted(Error("Server error: " <> resp.body))
+        False ->
+          FormSubmitted(
+            Error(
+              i18n.tf(messages, key.SubmitServerError, [
+                #("body", resp.body),
+              ]),
+            ),
+          )
       }
     }
     Error(error) -> {
       let error_message = case error {
-        rsvp.NetworkError -> "Network connection failed"
-        rsvp.HttpError(resp) -> "HTTP error: " <> resp.body
-        rsvp.BadUrl(url) -> "Invalid URL: " <> url
-        rsvp.JsonError(_) -> "Invalid response format"
-        rsvp.BadBody -> "Invalid request body format"
-        rsvp.UnhandledResponse(resp) -> "Unexpected response: " <> resp.body
+        rsvp.NetworkError -> i18n.t(messages, key.SubmitNetworkError)
+        rsvp.HttpError(resp) ->
+          i18n.tf(messages, key.SubmitHttpError, [#("body", resp.body)])
+        rsvp.BadUrl(url) ->
+          i18n.tf(messages, key.SubmitInvalidUrl, [#("url", url)])
+        rsvp.JsonError(_) -> i18n.t(messages, key.SubmitInvalidResponse)
+        rsvp.BadBody -> i18n.t(messages, key.SubmitBadBody)
+        rsvp.UnhandledResponse(resp) ->
+          i18n.tf(messages, key.SubmitUnexpectedResponse, [
+            #("body", resp.body),
+          ])
       }
       FormSubmitted(Error(error_message))
     }
