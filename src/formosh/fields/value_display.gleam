@@ -7,6 +7,8 @@
 //// copy is what this module exists to prevent. Password masking lives here
 //// too, so a new display position cannot bypass it.
 
+import formosh/i18n.{type Messages}
+import formosh/i18n/key
 import formosh/schema/conditional_resolver
 import formosh/schema/types.{type RenderHints, type SchemaProperty, type Value}
 import gleam/float
@@ -53,6 +55,7 @@ pub fn display_value(
   property: SchemaProperty,
   hints: RenderHints,
   value: Option(Value),
+  messages: Messages,
 ) -> String {
   case value {
     None | Some(types.NullValue) -> dash
@@ -61,22 +64,22 @@ pub fn display_value(
         True, types.StringValue("") -> dash
         True, _ -> password_mask
         False, _ ->
-          case enum_label(property, v) {
+          case enum_label(property, v, messages) {
             Some(label) -> label
-            None -> scalar_to_string(v)
+            None -> scalar_to_string(v, messages)
           }
       }
   }
 }
 
-pub fn scalar_to_string(value: Value) -> String {
+pub fn scalar_to_string(value: Value, messages: Messages) -> String {
   case value {
     types.StringValue("") -> dash
     types.StringValue(s) -> s
     types.IntegerValue(i) -> int.to_string(i)
     types.NumberValue(n) -> float.to_string(n)
-    types.BooleanValue(True) -> "Yes"
-    types.BooleanValue(False) -> "No"
+    types.BooleanValue(True) -> i18n.t(messages, key.BooleanTrue)
+    types.BooleanValue(False) -> i18n.t(messages, key.BooleanFalse)
     types.NullValue -> dash
     types.ArrayValue(_) | types.ObjectValue(_) -> dash
   }
@@ -85,10 +88,14 @@ pub fn scalar_to_string(value: Value) -> String {
 /// Resolve a stored enum code to its human label via `oneOf` const+title
 /// options. Plain `enum` lists carry no labels (the code *is* the label), so
 /// they fall through to `scalar_to_string`.
-pub fn enum_label(property: SchemaProperty, value: Value) -> Option(String) {
+pub fn enum_label(
+  property: SchemaProperty,
+  value: Value,
+  messages: Messages,
+) -> Option(String) {
   case property.one_of {
     Some(schemas) ->
-      one_of_options(schemas)
+      one_of_options(schemas, messages)
       |> list.find(fn(opt) { conditional_resolver.compare_values(opt.0, value) })
       |> result.map(fn(opt) { opt.1 })
       |> option.from_result
@@ -96,12 +103,18 @@ pub fn enum_label(property: SchemaProperty, value: Value) -> Option(String) {
   }
 }
 
-fn one_of_options(one_of: List(SchemaProperty)) -> List(#(Value, String)) {
+fn one_of_options(
+  one_of: List(SchemaProperty),
+  messages: Messages,
+) -> List(#(Value, String)) {
   use schema <- list.filter_map(one_of)
   use vals <- result.try(option.to_result(schema.enum_values, Nil))
   use const_val <- result.try(case vals {
     [val] -> Ok(val)
     _ -> Error(Nil)
   })
-  Ok(#(const_val, option.unwrap(schema.title, scalar_to_string(const_val))))
+  Ok(#(
+    const_val,
+    option.unwrap(schema.title, scalar_to_string(const_val, messages)),
+  ))
 }

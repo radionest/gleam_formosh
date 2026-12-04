@@ -97,7 +97,7 @@ pub fn shows_review_summary_when_all_answered_test() {
       is_readonly: False,
     )
   let html = swipe_review_field.render(ctx, updated_model) |> element.to_string
-  html |> string.contains("Все зоны просмотрены") |> should.be_true
+  html |> string.contains("All zones reviewed") |> should.be_true
   html |> string.contains("Карциноматоз") |> should.be_true
   html |> string.contains("0 / 1") |> should.be_false
 }
@@ -163,7 +163,7 @@ pub fn last_exiting_card_defers_review_summary_test() {
     update.update(m, model.swipe_msg(AnswerZone(path_a, "positive", ExitRight)))
   let html = render_model(schema, m2)
   // The only zone is still flying off — the review summary must wait for it.
-  html |> string.contains("Все зоны просмотрены") |> should.be_false
+  html |> string.contains("All zones reviewed") |> should.be_false
   html |> string.contains("Zone A") |> should.be_true
 }
 

@@ -1,5 +1,6 @@
 import formosh/fields/swipe_review.{type Zone, Choice, GestureConfig, Zone}
 import formosh/form/path.{PropertySegment}
+import formosh/i18n
 import formosh/schema/types
 import gleam/dict
 import gleam/option.{None, Some}
@@ -55,7 +56,7 @@ pub fn unanswered_paths_test() {
 }
 
 pub fn gesture_config_defaults_when_empty_test() {
-  let cfg = swipe_review.gesture_config(dict.new())
+  let cfg = swipe_review.gesture_config(dict.new(), i18n.default())
   cfg.button.code |> should.equal("inaccessible")
 }
 
@@ -71,7 +72,7 @@ pub fn gesture_config_reads_options_test() {
         ]),
       ),
     ])
-  let cfg = swipe_review.gesture_config(options)
+  let cfg = swipe_review.gesture_config(options, i18n.default())
   cfg.right |> should.equal(Choice("positive", "Карциноматоз", "danger"))
 }
 

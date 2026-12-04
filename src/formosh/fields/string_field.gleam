@@ -4,6 +4,8 @@ import formosh/fields/field_common.{type FieldRenderCtx}
 import formosh/form/model.{type FormMsg, ClearFieldPath, UpdateFieldPath}
 import formosh/form/path
 import formosh/form/widget_msg
+import formosh/i18n
+import formosh/i18n/key
 import formosh/schema/conditional_resolver
 import formosh/schema/types
 import gleam/float
@@ -336,7 +338,10 @@ fn render_select(
         event.on_change(fn(raw) { select_msg(ctx.path, enum_vals, raw) }),
       ],
       [
-        html.option([attribute.value("")], "Select an option..."),
+        html.option(
+          [attribute.value("")],
+          i18n.t(ctx.messages, key.SelectPlaceholder),
+        ),
         ..list.map(enum_vals, fn(val) {
           let str_val = value_to_string(val)
           html.option(
@@ -557,7 +562,10 @@ fn render_one_of_select(
         event.on_change(fn(raw) { select_msg(ctx.path, consts, raw) }),
       ],
       [
-        html.option([attribute.value("")], "Select an option..."),
+        html.option(
+          [attribute.value("")],
+          i18n.t(ctx.messages, key.SelectPlaceholder),
+        ),
         ..list.map(options, fn(option) {
           let #(const_val, label) = option
           let value = value_to_string(const_val)

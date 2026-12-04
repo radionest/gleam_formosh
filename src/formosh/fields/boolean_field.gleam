@@ -6,6 +6,8 @@
 import formosh/fields/field_common.{type FieldRenderCtx}
 import formosh/form/model.{type FormMsg, UpdateFieldPath}
 import formosh/form/path
+import formosh/i18n
+import formosh/i18n/key
 import formosh/schema/types
 import gleam/option
 import lustre/attribute
@@ -73,7 +75,9 @@ fn render_as_radio(ctx: FieldRenderCtx) -> Element(FormMsg) {
                   types.BooleanValue(True),
                 )),
               ]),
-              html.label([attribute.for(yes_id)], [html.text("Yes")]),
+              html.label([attribute.for(yes_id)], [
+                html.text(i18n.t(ctx.messages, key.BooleanTrue)),
+              ]),
             ],
           ),
           html.div(
@@ -95,7 +99,9 @@ fn render_as_radio(ctx: FieldRenderCtx) -> Element(FormMsg) {
                   types.BooleanValue(False),
                 )),
               ]),
-              html.label([attribute.for(no_id)], [html.text("No")]),
+              html.label([attribute.for(no_id)], [
+                html.text(i18n.t(ctx.messages, key.BooleanFalse)),
+              ]),
             ],
           ),
         ],

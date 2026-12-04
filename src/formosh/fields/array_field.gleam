@@ -14,6 +14,8 @@ import formosh/form/model.{
 import formosh/form/path
 import formosh/form/union_resolver
 import formosh/form/widget_msg.{ToggleCollapseCompleted, ToggleRowExpanded}
+import formosh/i18n
+import formosh/i18n/key
 import formosh/schema/properties
 import formosh/schema/types.{type SchemaProperty, type Value}
 import formosh/schema/ui_resolver
@@ -68,7 +70,7 @@ pub fn render_container(
   let removable = option.unwrap(ctx.hints.removable, True) && count > min_items
   let orderable = option.unwrap(ctx.hints.orderable, True)
 
-  let collapse = array_collapse.options(ctx.hints.options)
+  let collapse = array_collapse.options(ctx.hints.options, ctx.messages)
   let collapse_available = collapse.enabled && !ctx.is_readonly
   let collapse_active =
     collapse_available && !list.contains(model.array_collapse_off, ctx.path)
@@ -158,7 +160,7 @@ pub fn render_container(
             attribute.attribute("part", "array-add"),
             event.on_click(AddArrayItemPath(ctx.path)),
           ],
-          [html.text("Добавить элемент")],
+          [html.text(i18n.t(ctx.messages, key.ArrayAdd))],
         )
     },
   ])
@@ -357,6 +359,7 @@ fn render_item_summary(
       model.selected_branches,
       fields,
       model.show_readonly_fields,
+      model.messages,
     )
   // `summary_values` can legitimately return `[]` (unknown names, `false`
   // booleans, blank strings all omitted) while the row is still
@@ -458,7 +461,7 @@ fn render_array_item_header(
           class("remove-array-item"),
           event.on_click(RemoveArrayItemPath(ctx.path, index)),
         ],
-        [html.text("Удалить")],
+        [html.text(i18n.t(ctx.messages, key.ArrayRemove))],
       ),
     ]
     False -> []

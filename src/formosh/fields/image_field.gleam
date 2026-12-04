@@ -6,6 +6,8 @@ import formosh/form/model.{
 }
 import formosh/form/path
 import formosh/form/widget_msg.{ImageRemoved, ImageRequested}
+import formosh/i18n
+import formosh/i18n/key
 import formosh/schema/types
 import gleam/list
 import gleam/option.{type Option, Some}
@@ -56,13 +58,18 @@ pub fn render(
             list.append(
               // Completed uploads
               list.map(uploaded_urls, fn(url) {
-                render_uploaded_image(ctx.path, url, effective_disabled)
+                render_uploaded_image(
+                  ctx.path,
+                  url,
+                  effective_disabled,
+                  ctx.messages,
+                )
               }),
               // In-progress uploads
               list.filter_map(upload_states, fn(state) {
                 case state {
                   FileUploading(_, preview_url) ->
-                    Ok(render_uploading_image(preview_url))
+                    Ok(render_uploading_image(preview_url, ctx.messages))
                   _ -> Error(Nil)
                 }
               }),
@@ -87,7 +94,7 @@ pub fn render(
                 attribute.attribute("part", "image-add"),
                 event.on_click(image_msg(ImageRequested(ctx.path))),
               ],
-              [html.text("Add photo")],
+              [html.text(i18n.t(ctx.messages, key.ImageAdd))],
             )
         },
       ],
@@ -101,6 +108,7 @@ fn render_uploaded_image(
   field_path: path.FieldPath,
   url: String,
   is_disabled: Bool,
+  messages: i18n.Messages,
 ) -> Element(FormMsg) {
   html.div(
     [
@@ -112,7 +120,7 @@ fn render_uploaded_image(
         attribute.src(url),
         attribute.class("formosh-image-preview"),
         attribute.attribute("part", "image-preview"),
-        attribute.alt("Uploaded image"),
+        attribute.alt(i18n.t(messages, key.ImageAltUploaded)),
       ]),
       case is_disabled {
         True -> element.none()
@@ -132,7 +140,10 @@ fn render_uploaded_image(
 }
 
 /// Render an image being uploaded with preview and spinner.
-fn render_uploading_image(preview_url: String) -> Element(FormMsg) {
+fn render_uploading_image(
+  preview_url: String,
+  messages: i18n.Messages,
+) -> Element(FormMsg) {
   html.div(
     [
       attribute.class("formosh-image-card formosh-image-uploading"),
@@ -143,7 +154,7 @@ fn render_uploading_image(preview_url: String) -> Element(FormMsg) {
         attribute.src(preview_url),
         attribute.class("formosh-image-preview"),
         attribute.attribute("part", "image-preview"),
-        attribute.alt("Uploading..."),
+        attribute.alt(i18n.t(messages, key.ImageAltUploading)),
       ]),
       html.div(
         [

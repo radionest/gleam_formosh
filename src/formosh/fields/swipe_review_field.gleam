@@ -22,6 +22,8 @@ import formosh/form/widget_msg.{
   type ExitDir, AnswerZone, DragCancel, DragEnd, DragMove, DragStart, ExitDone,
   ExitFade, ExitLeft, ExitRight, FillRemaining, ToggleHideAnswered,
 }
+import formosh/i18n
+import formosh/i18n/key
 import gleam/dynamic/decode
 import gleam/float
 import gleam/int
@@ -37,8 +39,9 @@ import lustre/event
 const swipe_threshold = 80.0
 
 pub fn render(ctx: FieldRenderCtx, model: FormModel) -> Element(FormMsg) {
-  let config = swipe_review.gesture_config(ctx.hints.options)
-  let toggle_label = swipe_review.hide_answered_label(ctx.hints.options)
+  let config = swipe_review.gesture_config(ctx.hints.options, ctx.messages)
+  let toggle_label =
+    swipe_review.hide_answered_label(ctx.hints.options, ctx.messages)
   let zones = swipe_review.zones(ctx.path, ctx.property, model)
   let total = list.length(zones)
   let answered = swipe_review.answered_count(zones)
@@ -51,7 +54,7 @@ pub fn render(ctx: FieldRenderCtx, model: FormModel) -> Element(FormMsg) {
     // or the review summary once nothing is left — not even an exiting card.
     True ->
       case swipe_review.unanswered_or_exiting_by_region(zones, exiting_paths) {
-        [] -> render_review(zones, config)
+        [] -> render_review(zones, config, ctx.messages)
         groups ->
           render_sheet(
             groups,
@@ -61,6 +64,7 @@ pub fn render(ctx: FieldRenderCtx, model: FormModel) -> Element(FormMsg) {
             total,
             model.swipe_drag,
             exiting,
+            ctx.messages,
           )
       }
     // Show all: every zone stays visible and editable; no review summary.
@@ -73,6 +77,7 @@ pub fn render(ctx: FieldRenderCtx, model: FormModel) -> Element(FormMsg) {
         total,
         model.swipe_drag,
         exiting,
+        ctx.messages,
       )
   }
 
@@ -97,6 +102,7 @@ fn render_sheet(
   total: Int,
   drag: Option(SwipeDrag),
   exiting: List(#(path.FieldPath, ExitDir)),
+  messages: i18n.Messages,
 ) -> Element(FormMsg) {
   html.div([attribute.attribute("part", "swipe-sheet")], [
     render_progress(answered, total),
@@ -107,7 +113,7 @@ fn render_sheet(
         render_region(region_title, region_zones, config, drag, exiting)
       }),
     ),
-    render_controls(zones, config),
+    render_controls(zones, config, messages),
   ])
 }
 
@@ -290,7 +296,11 @@ fn render_progress(answered: Int, total: Int) -> Element(FormMsg) {
   )
 }
 
-fn render_controls(zones: List(Zone), config: GestureConfig) -> Element(FormMsg) {
+fn render_controls(
+  zones: List(Zone),
+  config: GestureConfig,
+  messages: i18n.Messages,
+) -> Element(FormMsg) {
   let undo = case swipe_review.last_answered_path(zones) {
     Some(p) ->
       html.button(
@@ -300,7 +310,7 @@ fn render_controls(zones: List(Zone), config: GestureConfig) -> Element(FormMsg)
           attribute.attribute("part", "swipe-undo"),
           event.on_click(ClearFieldPath(p)),
         ],
-        [html.text("← Назад")],
+        [html.text(i18n.t(messages, key.SwipeBack))],
       )
     None -> element.none()
   }
@@ -317,7 +327,13 @@ fn render_controls(zones: List(Zone), config: GestureConfig) -> Element(FormMsg)
           )),
         ),
       ],
-      [html.text("Отметить оставшиеся как «" <> config.button.label <> "»")],
+      [
+        html.text(
+          i18n.tf(messages, key.SwipeFillRemaining, [
+            #("label", config.button.label),
+          ]),
+        ),
+      ],
     )
   html.div([attribute.attribute("part", "swipe-controls")], [
     undo,
@@ -325,10 +341,14 @@ fn render_controls(zones: List(Zone), config: GestureConfig) -> Element(FormMsg)
   ])
 }
 
-fn render_review(zones: List(Zone), config: GestureConfig) -> Element(FormMsg) {
+fn render_review(
+  zones: List(Zone),
+  config: GestureConfig,
+  messages: i18n.Messages,
+) -> Element(FormMsg) {
   html.div([attribute.attribute("part", "swipe-review-summary")], [
     html.div([attribute.attribute("part", "swipe-review-title")], [
-      html.text("Все зоны просмотрены"),
+      html.text(i18n.t(messages, key.SwipeAllReviewed)),
     ]),
     html.div(
       [attribute.attribute("part", "swipe-review-list")],

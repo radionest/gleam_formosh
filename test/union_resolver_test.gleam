@@ -3,6 +3,7 @@
 /// openspec/changes/add-anyof-union-support/design.md).
 import formosh/form/path
 import formosh/form/union_resolver
+import formosh/i18n
 import formosh/schema/properties
 import formosh/schema/types.{
   type JsonSchema, type SchemaProperty, ArrayType, ArrayValue, ConditionalRule,
@@ -297,14 +298,16 @@ pub fn resolve_effective_property_unions_then_conditionals_test() {
 
 pub fn branch_label_prefers_title_test() {
   let member = SchemaProperty(..empty_property(), title: Some("Address"))
-  union_resolver.branch_label(member, 0) |> should.equal("Address")
+  union_resolver.branch_label(member, 0, i18n.default())
+  |> should.equal("Address")
 }
 
 pub fn branch_label_falls_back_to_type_name_test() {
-  union_resolver.branch_label(int_member(), 0) |> should.equal("Integer")
+  union_resolver.branch_label(int_member(), 0, i18n.default())
+  |> should.equal("Integer")
 }
 
 pub fn branch_label_falls_back_to_option_n_test() {
-  union_resolver.branch_label(empty_property(), 2)
+  union_resolver.branch_label(empty_property(), 2, i18n.default())
   |> should.equal("Option 3")
 }
