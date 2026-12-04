@@ -13,7 +13,7 @@ paths:
 
 Registers as `<formosh-form>`. Attributes: `schema`, `ui-schema`,
 `submit-url`, `submit-method`, `initial-values`, `show-readonly-fields`,
-`read-only`, `upload-base-url`. Events: `formosh-ready`,
+`read-only`, `upload-base-url`, `locale`, `messages`. Events: `formosh-ready`,
 `formosh-submitting`, `formosh-submit`, `formosh-change`. Full guide:
 `docs/guides/web-component.md`.
 
