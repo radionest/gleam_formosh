@@ -7,6 +7,8 @@ import formosh/form/model.{
 }
 import formosh/form/update
 import formosh/form/view
+import formosh/i18n
+import formosh/i18n/key.{type Key}
 import formosh/schema/parser
 import formosh/schema/types.{type JsonSchema, type Value}
 import formosh/schema/ui_parser
@@ -43,6 +45,8 @@ pub type FormConfig {
     ui_schema: UiSchema,
     /// Optional cross-field custom validator
     validator: option.Option(Validator(FormModel)),
+    /// Built-in UI strings + validation texts (locale + host overrides)
+    messages: i18n.Messages,
   )
 }
 
@@ -71,6 +75,7 @@ pub fn config(schema: JsonSchema) -> FormConfig {
     initial_values: dict.new(),
     ui_schema: empty_ui_schema(),
     validator: option.None,
+    messages: i18n.default(),
   )
 }
 
@@ -259,6 +264,30 @@ pub fn with_validator(
   FormConfig(..config, validator: option.Some(cross_validator.pure(validator)))
 }
 
+/// Set the locale for built-in UI strings and validation messages.
+///
+/// Locales are typed (`i18n.En` / `i18n.Ru`); `En` is the default. Validation
+/// errors carry materialised text, so changing the locale after errors exist
+/// requires re-validation (the web component does this automatically).
+pub fn with_locale(config: FormConfig, locale: i18n.Locale) -> FormConfig {
+  FormConfig(..config, messages: i18n.with_locale(config.messages, locale))
+}
+
+/// Replace the whole per-key override set for built-in UI strings.
+///
+/// Overrides beat the locale dictionary. Keys are typed
+/// (`formosh/i18n/key.Key`); templated messages keep their `{name}`
+/// placeholders, which are substituted at render time.
+pub fn with_messages(
+  config: FormConfig,
+  overrides: dict.Dict(Key, String),
+) -> FormConfig {
+  FormConfig(
+    ..config,
+    messages: i18n.with_overrides(config.messages, overrides),
+  )
+}
+
 /// Create a form application from a JSON Schema definition.
 /// 
 /// This is the main entry point for creating forms. It takes a parsed JSON Schema
@@ -309,7 +338,11 @@ pub fn init_model(config: FormConfig) -> FormModel {
       config.initial_values,
       config.ui_schema,
     )
-  model.FormModel(..initial, validator: config.validator)
+  model.FormModel(
+    ..initial,
+    validator: config.validator,
+    messages: config.messages,
+  )
 }
 
 fn create_form_with_config(

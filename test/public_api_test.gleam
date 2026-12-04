@@ -3,6 +3,8 @@ import formosh/form/model.{HttpSubmit, NoSubmit}
 import formosh/form/path.{PropertySegment, get_at_path}
 import formosh/form/update
 import formosh/form/view
+import formosh/i18n
+import formosh/i18n/key
 import formosh/schema/parser
 import formosh/schema/types.{StringValue}
 import formosh/schema/ui_schema
@@ -42,6 +44,25 @@ pub fn config_defaults_test() {
   config.initial_values |> should.equal(dict.new())
   config.ui_schema |> should.equal(ui_schema.empty_ui_schema())
   config.validator |> should.equal(None)
+  config.messages |> should.equal(i18n.default())
+}
+
+// `with_locale` switches the fallback dictionary and reaches the model.
+pub fn with_locale_builder_test() {
+  let config = formosh.config(name_schema()) |> formosh.with_locale(i18n.Ru)
+  i18n.t(config.messages, key.FormSubmit) |> should.equal("Отправить")
+  let model = formosh.init_model(config)
+  i18n.t(model.messages, key.FormSubmit) |> should.equal("Отправить")
+}
+
+// `with_messages` replaces the override set; overrides beat the locale.
+pub fn with_messages_builder_test() {
+  let config =
+    formosh.config(name_schema())
+    |> formosh.with_locale(i18n.Ru)
+    |> formosh.with_messages(dict.from_list([#(key.FormSubmit, "Send it")]))
+  i18n.t(config.messages, key.FormSubmit) |> should.equal("Send it")
+  i18n.t(config.messages, key.FormReset) |> should.equal("Сбросить")
 }
 
 pub fn with_submit_url_pins_post_test() {

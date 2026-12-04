@@ -201,6 +201,7 @@ pub fn make_child_ctx_suppresses_marker_for_nullable_required_test() {
       is_disabled: False,
       is_readonly: False,
       hints: types.empty_hints(),
+      messages: i18n.default(),
     )
   let child_path = [PropertySegment("parent"), PropertySegment("age")]
   let child =
@@ -224,6 +225,7 @@ pub fn make_child_ctx_keeps_marker_for_non_nullable_required_test() {
       is_disabled: False,
       is_readonly: False,
       hints: types.empty_hints(),
+      messages: i18n.default(),
     )
   let child_path = [PropertySegment("parent"), PropertySegment("age")]
   let property =

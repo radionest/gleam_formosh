@@ -3,6 +3,7 @@
 import formosh/fields/value_display
 import formosh/form/model.{type FormModel, type FormMsg, UpdateFieldPath}
 import formosh/form/path
+import formosh/i18n
 import formosh/schema/types.{type RenderHints}
 import formosh/schema/ui_resolver
 import formosh/validation/error.{type ValidationError}
@@ -297,6 +298,7 @@ pub type FieldRenderCtx {
     is_disabled: Bool,
     is_readonly: Bool,
     hints: types.RenderHints,
+    messages: i18n.Messages,
   )
 }
 
@@ -330,6 +332,7 @@ pub fn make_field_ctx(
     is_disabled: is_disabled || option.unwrap(hints.disabled, False),
     is_readonly: is_readonly || option.unwrap(hints.readonly, False),
     hints: hints,
+    messages: model.messages,
   )
 }
 
@@ -369,6 +372,7 @@ pub fn make_child_ctx(
       || child_prop.read_only
       || option.unwrap(hints.readonly, False),
     hints: hints,
+    messages: parent.messages,
   )
 }
 

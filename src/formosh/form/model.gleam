@@ -8,6 +8,7 @@ import formosh/form/widget_msg.{
   type ArrayFieldEvent, type ExitDir, type ImageUploadEvent,
   type SwipeReviewEvent, type WidgetMsg,
 }
+import formosh/i18n
 import formosh/schema/conditional_resolver
 import formosh/schema/properties
 import formosh/schema/types.{
@@ -103,6 +104,10 @@ pub type FormModel {
     // a row that stopped validating expands from the predicate, so it
     // re-collapses on its own once valid again.
     array_rows_expanded: List(FieldPath),
+    // Built-in UI strings + validation texts: locale dictionary fallback and
+    // host overrides (`formosh/i18n`). Validation errors carry already
+    // materialised text, so a locale/override change re-runs validation.
+    messages: i18n.Messages,
   )
 }
 
@@ -278,6 +283,7 @@ pub fn init_with_full_config(
     swipe_exiting: [],
     array_collapse_off: [],
     array_rows_expanded: [],
+    messages: i18n.default(),
   )
 }
 
@@ -383,6 +389,7 @@ pub fn reset(model: FormModel) -> FormModel {
     swipe_exiting: [],
     array_collapse_off: [],
     array_rows_expanded: [],
+    messages: model.messages,
   )
 }
 
