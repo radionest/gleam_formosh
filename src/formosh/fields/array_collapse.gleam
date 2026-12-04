@@ -7,6 +7,7 @@ import formosh/fields/value_display
 import formosh/form/model.{type FormModel}
 import formosh/form/path.{type FieldPath}
 import formosh/form/union_resolver
+import formosh/i18n
 import formosh/schema/properties
 import formosh/schema/types.{type SchemaProperty, type Value}
 import formosh/schema/ui_resolver
@@ -76,6 +77,7 @@ pub fn incomplete_rows(
         item_schema,
         types.ArrayValue(items),
         selected,
+        i18n.default(),
       )
       |> list.filter_map(fn(err) { row_index(array_path, err.field) })
       |> set.from_list

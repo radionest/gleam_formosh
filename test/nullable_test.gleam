@@ -9,6 +9,7 @@ import formosh/form/defaults
 import formosh/form/json_utils
 import formosh/form/model
 import formosh/form/path.{type FieldPath, ArraySegment, PropertySegment}
+import formosh/i18n
 import formosh/schema/types.{
   type SchemaProperty, ArrayType, ArrayValue, IntegerType, IntegerValue,
   NullValue, NumberConstraints, ObjectType, ObjectValue, SchemaProperty,
@@ -49,19 +50,40 @@ fn nullable_integer_with_minimum(min: Float) -> SchemaProperty {
 
 pub fn nullable_required_empty_none_has_no_errors_test() {
   let property = nullable_integer_property()
-  validator.validate_field(age_path(), None, property, True, None)
+  validator.validate_field(
+    age_path(),
+    None,
+    property,
+    True,
+    None,
+    i18n.default(),
+  )
   |> should.equal([])
 }
 
 pub fn nullable_required_empty_null_value_has_no_errors_test() {
   let property = nullable_integer_property()
-  validator.validate_field(age_path(), Some(NullValue), property, True, None)
+  validator.validate_field(
+    age_path(),
+    Some(NullValue),
+    property,
+    True,
+    None,
+    i18n.default(),
+  )
   |> should.equal([])
 }
 
 pub fn nullable_minimum_empty_reports_no_minimum_error_test() {
   let property = nullable_integer_with_minimum(0.0)
-  validator.validate_field(age_path(), None, property, True, None)
+  validator.validate_field(
+    age_path(),
+    None,
+    property,
+    True,
+    None,
+    i18n.default(),
+  )
   |> should.equal([])
 }
 
@@ -76,6 +98,7 @@ pub fn nullable_minimum_filled_negative_reports_minimum_error_test() {
       property,
       True,
       None,
+      i18n.default(),
     )
 
   list.map(errors, fn(e) { e.rule })
@@ -87,7 +110,15 @@ pub fn nullable_minimum_filled_negative_reports_minimum_error_test() {
 pub fn non_nullable_required_empty_reports_required_error_test() {
   let property =
     SchemaProperty(..empty_property(), field_type: Some(IntegerType))
-  let errors = validator.validate_field(age_path(), None, property, True, None)
+  let errors =
+    validator.validate_field(
+      age_path(),
+      None,
+      property,
+      True,
+      None,
+      i18n.default(),
+    )
 
   list.map(errors, fn(e) { e.rule })
   |> should.equal(["required"])

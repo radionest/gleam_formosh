@@ -13,6 +13,7 @@ import formosh/form/update
 import formosh/form/view
 import formosh/form/visibility
 import formosh/form/widget_msg
+import formosh/i18n
 import formosh/schema/parser
 import formosh/schema/properties
 import formosh/schema/types
@@ -140,6 +141,7 @@ pub fn validator_enforces_selected_branch_constraints_in_row_test() {
       item_schema,
       item_values,
       selected,
+      i18n.default(),
     )
 
   let value_errors = list.filter(errors, fn(e) { e.field == value_path })

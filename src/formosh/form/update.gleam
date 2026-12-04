@@ -19,6 +19,7 @@ import formosh/form/widget_msg.{
   ImageRequested, ImageStarted, ImageUpload, SwipeReview,
   ToggleCollapseCompleted, ToggleHideAnswered, ToggleOption, ToggleRowExpanded,
 }
+import formosh/i18n
 import formosh/schema/conditional_resolver
 import formosh/schema/properties
 import formosh/schema/types.{type Value}
@@ -805,6 +806,7 @@ fn validate_field(model: FormModel, field_name: String) -> FormModel {
           property,
           model.is_required_at_path(model, field_path),
           hints.widget,
+          i18n.default(),
         )
 
       case errors {
@@ -861,6 +863,7 @@ pub fn validate_all_fields(model: FormModel) -> FormModel {
           property,
           field_value,
           acc.selected_branches,
+          i18n.default(),
         )
       list.fold(nested_errors, acc, fn(m, err) {
         model.add_error_at_path(m, err.field, err)

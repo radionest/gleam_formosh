@@ -1,4 +1,5 @@
 import formosh/form/path
+import formosh/i18n
 import formosh/schema/parser
 import formosh/schema/types.{
   type SchemaProperty, ArrayValue, IntegerValue, NumberValue, SchemaProperty,
@@ -23,6 +24,7 @@ pub fn image_upload_required_empty_test() {
       property,
       True,
       Some(types.ImageUploadWidget),
+      i18n.default(),
     )
 
   should.equal(errors != [], True)
@@ -43,6 +45,7 @@ pub fn image_upload_required_with_values_test() {
       property,
       True,
       Some(types.ImageUploadWidget),
+      i18n.default(),
     )
 
   should.equal(errors, [])
@@ -58,6 +61,7 @@ pub fn image_upload_not_required_empty_test() {
       property,
       False,
       Some(types.ImageUploadWidget),
+      i18n.default(),
     )
 
   should.equal(errors, [])
@@ -73,6 +77,7 @@ pub fn image_upload_required_none_value_test() {
       property,
       True,
       Some(types.ImageUploadWidget),
+      i18n.default(),
     )
 
   should.equal(errors != [], True)
@@ -88,6 +93,7 @@ pub fn image_upload_not_required_none_value_test() {
       property,
       False,
       Some(types.ImageUploadWidget),
+      i18n.default(),
     )
 
   should.equal(errors, [])
@@ -116,6 +122,7 @@ pub fn validate_enum_rejects_value_outside_set_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   list.any(errors, fn(e) { e.rule == "enum" })
@@ -138,6 +145,7 @@ pub fn validate_enum_integer_member_accepts_equal_float_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   list.any(errors, fn(e) { e.rule == "enum" })
@@ -155,6 +163,7 @@ pub fn validate_enum_accepts_value_in_set_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   list.any(errors, fn(e) { e.rule == "enum" })
@@ -181,6 +190,7 @@ pub fn hidden_widget_required_missing_value_test() {
       property,
       True,
       Some(types.HiddenWidget),
+      i18n.default(),
     )
 
   list.any(errors, fn(e) { e.rule == "required" })
@@ -196,6 +206,7 @@ pub fn hidden_widget_required_with_value_test() {
       property,
       True,
       Some(types.HiddenWidget),
+      i18n.default(),
     )
 
   should.equal(errors, [])
@@ -210,6 +221,7 @@ pub fn hidden_widget_not_required_missing_value_test() {
       property,
       False,
       Some(types.HiddenWidget),
+      i18n.default(),
     )
 
   should.equal(errors, [])
@@ -241,6 +253,7 @@ pub fn pattern_accepts_matching_value_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   errors |> should.equal([])
@@ -255,6 +268,7 @@ pub fn pattern_rejects_non_matching_value_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   list.any(errors, fn(e) { e.rule == "pattern" })
@@ -273,6 +287,7 @@ pub fn pattern_required_with_non_matching_value_test() {
       property,
       True,
       None,
+      i18n.default(),
     )
 
   let rules = list.map(errors, fn(e) { e.rule })
@@ -290,6 +305,7 @@ pub fn pattern_matches_substring_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   errors |> should.equal([])
@@ -306,6 +322,7 @@ pub fn pattern_invalid_regex_is_skipped_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   errors |> should.equal([])
@@ -316,7 +333,14 @@ pub fn pattern_invalid_regex_is_skipped_test() {
 pub fn pattern_skipped_for_missing_value_test() {
   let property = string_with_pattern("^[a-z]+$")
   let errors =
-    validator.validate_field(username_path(), None, property, True, None)
+    validator.validate_field(
+      username_path(),
+      None,
+      property,
+      True,
+      None,
+      i18n.default(),
+    )
 
   list.any(errors, fn(e) { e.rule == "pattern" })
   |> should.be_false()
@@ -334,6 +358,7 @@ pub fn pattern_skipped_for_empty_optional_string_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   errors |> should.equal([])
@@ -361,6 +386,7 @@ pub fn date_format_value_is_not_validated_test() {
       prop,
       False,
       None,
+      i18n.default(),
     )
 
   errors |> should.equal([])
@@ -396,6 +422,7 @@ pub fn password_format_min_length_still_validates_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   list.any(errors, fn(e) { e.rule == "minLength" })
@@ -443,6 +470,7 @@ pub fn multiple_of_violation_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   list.map(errors, fn(e) { e.rule })
@@ -460,6 +488,7 @@ pub fn multiple_of_satisfied_test() {
     property,
     False,
     None,
+    i18n.default(),
   )
   |> should.equal([])
 }
@@ -472,6 +501,7 @@ pub fn multiple_of_zero_is_multiple_of_anything_test() {
     property,
     False,
     None,
+    i18n.default(),
   )
   |> should.equal([])
 }
@@ -484,6 +514,7 @@ pub fn multiple_of_negative_value_satisfied_test() {
     property,
     False,
     None,
+    i18n.default(),
   )
   |> should.equal([])
 }
@@ -497,6 +528,7 @@ pub fn multiple_of_negative_value_violation_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   list.map(errors, fn(e) { e.rule })
@@ -511,6 +543,7 @@ pub fn multiple_of_float_satisfied_test() {
     property,
     False,
     None,
+    i18n.default(),
   )
   |> should.equal([])
 }
@@ -524,6 +557,7 @@ pub fn multiple_of_float_violation_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   list.map(errors, fn(e) { e.rule })
@@ -541,6 +575,7 @@ pub fn multiple_of_tolerates_decimal_noise_test() {
     property,
     False,
     None,
+    i18n.default(),
   )
   |> should.equal([])
 }
@@ -556,6 +591,7 @@ pub fn multiple_of_tolerates_currency_steps_test() {
     property,
     False,
     None,
+    i18n.default(),
   )
   |> should.equal([])
 }
@@ -570,6 +606,7 @@ pub fn multiple_of_genuine_float_violation_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   list.map(errors, fn(e) { e.rule })
@@ -584,6 +621,7 @@ pub fn multiple_of_integer_value_fractional_divisor_test() {
     property,
     False,
     None,
+    i18n.default(),
   )
   |> should.equal([])
 }
@@ -610,6 +648,7 @@ pub fn multiple_of_combines_with_minimum_test() {
       property,
       False,
       None,
+      i18n.default(),
     )
 
   list.map(errors, fn(e) { e.rule })
@@ -621,7 +660,14 @@ pub fn multiple_of_combines_with_minimum_test() {
 // or rejecting every value.
 pub fn multiple_of_non_positive_divisor_ignored_test() {
   let zero = integer_multiple_of(0.0)
-  validator.validate_field(n_path(), Some(IntegerValue(7)), zero, False, None)
+  validator.validate_field(
+    n_path(),
+    Some(IntegerValue(7)),
+    zero,
+    False,
+    None,
+    i18n.default(),
+  )
   |> should.equal([])
 
   let negative = integer_multiple_of(-5.0)
@@ -631,6 +677,7 @@ pub fn multiple_of_non_positive_divisor_ignored_test() {
     negative,
     False,
     None,
+    i18n.default(),
   )
   |> should.equal([])
 }
@@ -643,7 +690,14 @@ pub fn multiple_of_enforced_after_parse_test() {
     )
   let assert Ok(prop) = list.key_find(schema.properties, "n")
   let errors =
-    validator.validate_field(n_path(), Some(IntegerValue(7)), prop, True, None)
+    validator.validate_field(
+      n_path(),
+      Some(IntegerValue(7)),
+      prop,
+      True,
+      None,
+      i18n.default(),
+    )
 
   list.map(errors, fn(e) { e.rule })
   |> should.equal(["multipleOf"])

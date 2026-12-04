@@ -3,6 +3,7 @@
 // and validating required field values, eliminating code duplication across the codebase.
 
 import formosh/form/path.{type FieldPath}
+import formosh/i18n
 import formosh/schema/types.{
   type JsonSchema, type Value, ArrayValue, NullValue, ObjectValue, StringValue,
 }
@@ -41,6 +42,7 @@ pub fn is_required(schema: JsonSchema, field_name: String) -> Bool {
 ///   used as the `ValidationError.field` key
 /// - `value`: The current field value, or None if not set
 /// - `is_field_required`: Whether this field is required
+/// - `catalogue`: Message catalogue the error text is rendered with
 ///
 /// ## Returns
 /// - `Ok(Nil)` if validation passes
@@ -52,6 +54,7 @@ pub fn is_required(schema: JsonSchema, field_name: String) -> Bool {
 ///   path.from_field_name("email"),
 ///   Some(StringValue("")),
 ///   True,
+///   i18n.default(),
 /// ) {
 ///   Ok(_) -> // Field is valid
 ///   Error(validation_error) -> // Field is required but empty
@@ -61,15 +64,16 @@ pub fn check_required_value(
   field_path: FieldPath,
   value: Option(Value),
   is_field_required: Bool,
+  catalogue: i18n.Messages,
 ) -> Result(Nil, ValidationError) {
   case is_field_required {
     False -> Ok(Nil)
     True ->
       case value {
         None | Some(NullValue) ->
-          Error(error.from_failure(field_path, messages.Required))
+          Error(error.from_failure(catalogue, field_path, messages.Required))
         Some(StringValue("")) ->
-          Error(error.from_failure(field_path, messages.Required))
+          Error(error.from_failure(catalogue, field_path, messages.Required))
         _ -> Ok(Nil)
       }
   }

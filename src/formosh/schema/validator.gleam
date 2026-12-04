@@ -2,6 +2,7 @@
 
 import formosh/form/path.{type FieldPath, ArraySegment, PropertySegment}
 import formosh/form/union_resolver
+import formosh/i18n
 import formosh/schema/conditional_resolver
 import formosh/schema/types.{
   type SchemaProperty, type Value, type Widget, ArrayValue, BooleanValue,
@@ -33,6 +34,7 @@ pub fn validate_field(
   property: SchemaProperty,
   is_required: Bool,
   effective_widget: Option(Widget),
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   let value = normalize_multi_select_empty(property, value)
   // A nullable field (anyOf null member or a "null" type-array entry) can
@@ -49,8 +51,15 @@ pub fn validate_field(
   )
   case effective_widget {
     Some(types.ImageUploadWidget) ->
-      validate_image_upload(field_path, value, is_required)
-    _ -> validate_standard_field(field_path, value, property, is_required)
+      validate_image_upload(field_path, value, is_required, catalogue)
+    _ ->
+      validate_standard_field(
+        field_path,
+        value,
+        property,
+        is_required,
+        catalogue,
+      )
   }
 }
 
@@ -75,12 +84,13 @@ fn validate_image_upload(
   field_path: FieldPath,
   value: Option(Value),
   is_required: Bool,
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   case value {
     None | Some(NullValue) | Some(ArrayValue([])) ->
       case is_required {
         True -> [
-          error.from_failure(field_path, messages.ImageRequired),
+          error.from_failure(catalogue, field_path, messages.ImageRequired),
         ]
         False -> []
       }
@@ -94,7 +104,7 @@ fn validate_image_upload(
         })
       case invalid {
         True -> [
-          error.from_failure(field_path, messages.InvalidImageUpload),
+          error.from_failure(catalogue, field_path, messages.InvalidImageUpload),
         ]
         False -> []
       }
@@ -113,9 +123,15 @@ fn validate_standard_field(
   value: Option(Value),
   property: SchemaProperty,
   is_required: Bool,
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   let required_errors = case
-    field_requirements.check_required_value(field_path, value, is_required)
+    field_requirements.check_required_value(
+      field_path,
+      value,
+      is_required,
+      catalogue,
+    )
   {
     Ok(_) -> []
     Error(validation_error) -> [validation_error]
@@ -131,15 +147,22 @@ fn validate_standard_field(
             val,
             property.string_constraints,
             is_required,
+            catalogue,
           )
         Some(types.NumberType) | Some(types.IntegerType) ->
-          validate_number(field_path, val, property.number_constraints)
-        Some(types.BooleanType) -> validate_boolean(field_path, val)
+          validate_number(
+            field_path,
+            val,
+            property.number_constraints,
+            catalogue,
+          )
+        Some(types.BooleanType) -> validate_boolean(field_path, val, catalogue)
         _ -> []
       }
 
       let enum_errors = case property.enum_values {
-        Some(allowed_values) -> validate_enum(field_path, val, allowed_values)
+        Some(allowed_values) ->
+          validate_enum(field_path, val, allowed_values, catalogue)
         None -> []
       }
 
@@ -153,6 +176,7 @@ fn validate_string(
   value: Value,
   constraints: Option(types.StringConstraints),
   is_required: Bool,
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   case value {
     // An empty value on an optional field is the user clearing the input —
@@ -172,7 +196,11 @@ fn validate_string(
               case string.length(str) < min {
                 True ->
                   list.append(errors, [
-                    error.from_failure(field_path, messages.MinLength(min)),
+                    error.from_failure(
+                      catalogue,
+                      field_path,
+                      messages.MinLength(min),
+                    ),
                   ])
                 False -> errors
               }
@@ -185,7 +213,11 @@ fn validate_string(
               case string.length(str) > max {
                 True ->
                   list.append(errors, [
-                    error.from_failure(field_path, messages.MaxLength(max)),
+                    error.from_failure(
+                      catalogue,
+                      field_path,
+                      messages.MaxLength(max),
+                    ),
                   ])
                 False -> errors
               }
@@ -198,7 +230,11 @@ fn validate_string(
               case validate_email(str) {
                 False ->
                   list.append(errors, [
-                    error.from_failure(field_path, messages.InvalidEmail),
+                    error.from_failure(
+                      catalogue,
+                      field_path,
+                      messages.InvalidEmail,
+                    ),
                   ])
                 True -> errors
               }
@@ -206,7 +242,11 @@ fn validate_string(
               case validate_url(str) {
                 False ->
                   list.append(errors, [
-                    error.from_failure(field_path, messages.InvalidUrl),
+                    error.from_failure(
+                      catalogue,
+                      field_path,
+                      messages.InvalidUrl,
+                    ),
                   ])
                 True -> errors
               }
@@ -225,7 +265,11 @@ fn validate_string(
                     True -> errors
                     False ->
                       list.append(errors, [
-                        error.from_failure(field_path, messages.PatternMismatch),
+                        error.from_failure(
+                          catalogue,
+                          field_path,
+                          messages.PatternMismatch,
+                        ),
                       ])
                   }
                 Error(_) -> {
@@ -243,7 +287,7 @@ fn validate_string(
       }
     }
     _ -> [
-      error.from_failure(field_path, messages.InvalidType("string")),
+      error.from_failure(catalogue, field_path, messages.InvalidType("string")),
     ]
   }
 }
@@ -252,14 +296,20 @@ fn validate_number(
   field_path: FieldPath,
   value: Value,
   constraints: Option(types.NumberConstraints),
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   case value {
     NumberValue(num) ->
-      validate_number_constraints(field_path, num, constraints)
+      validate_number_constraints(field_path, num, constraints, catalogue)
     IntegerValue(num) ->
-      validate_number_constraints(field_path, int.to_float(num), constraints)
+      validate_number_constraints(
+        field_path,
+        int.to_float(num),
+        constraints,
+        catalogue,
+      )
     _ -> [
-      error.from_failure(field_path, messages.InvalidType("number")),
+      error.from_failure(catalogue, field_path, messages.InvalidType("number")),
     ]
   }
 }
@@ -268,6 +318,7 @@ fn validate_number_constraints(
   field_path: FieldPath,
   value: Float,
   constraints: Option(types.NumberConstraints),
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   case constraints {
     None -> []
@@ -279,7 +330,7 @@ fn validate_number_constraints(
           case value <. min {
             True ->
               list.append(errors, [
-                error.from_failure(field_path, messages.Minimum(min)),
+                error.from_failure(catalogue, field_path, messages.Minimum(min)),
               ])
             False -> errors
           }
@@ -292,7 +343,7 @@ fn validate_number_constraints(
           case value >. max {
             True ->
               list.append(errors, [
-                error.from_failure(field_path, messages.Maximum(max)),
+                error.from_failure(catalogue, field_path, messages.Maximum(max)),
               ])
             False -> errors
           }
@@ -305,7 +356,11 @@ fn validate_number_constraints(
           case value <=. min {
             True ->
               list.append(errors, [
-                error.from_failure(field_path, messages.ExclusiveMinimum(min)),
+                error.from_failure(
+                  catalogue,
+                  field_path,
+                  messages.ExclusiveMinimum(min),
+                ),
               ])
             False -> errors
           }
@@ -318,7 +373,11 @@ fn validate_number_constraints(
           case value >=. max {
             True ->
               list.append(errors, [
-                error.from_failure(field_path, messages.ExclusiveMaximum(max)),
+                error.from_failure(
+                  catalogue,
+                  field_path,
+                  messages.ExclusiveMaximum(max),
+                ),
               ])
             False -> errors
           }
@@ -339,7 +398,11 @@ fn validate_number_constraints(
             True -> errors
             False ->
               list.append(errors, [
-                error.from_failure(field_path, messages.MultipleOf(multiple)),
+                error.from_failure(
+                  catalogue,
+                  field_path,
+                  messages.MultipleOf(multiple),
+                ),
               ])
           }
         }
@@ -354,11 +417,12 @@ fn validate_number_constraints(
 fn validate_boolean(
   field_path: FieldPath,
   value: Value,
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   case value {
     BooleanValue(_) -> []
     _ -> [
-      error.from_failure(field_path, messages.InvalidBoolean),
+      error.from_failure(catalogue, field_path, messages.InvalidBoolean),
     ]
   }
 }
@@ -367,6 +431,7 @@ fn validate_enum(
   field_path: FieldPath,
   value: Value,
   allowed_values: List(types.Value),
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   case
     list.any(allowed_values, fn(allowed) {
@@ -375,7 +440,7 @@ fn validate_enum(
   {
     True -> []
     False -> [
-      error.from_failure(field_path, messages.InvalidEnum),
+      error.from_failure(catalogue, field_path, messages.InvalidEnum),
     ]
   }
 }
@@ -403,6 +468,7 @@ pub fn validate_array_item(
   item_schema: SchemaProperty,
   item_values: Dict(String, Value),
   selected: List(#(FieldPath, Int)),
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   let item_path = list.append(array_path, [ArraySegment(index)])
   validate_resolved_props(
@@ -411,6 +477,7 @@ pub fn validate_array_item(
     item_path,
     selected,
     fn(field_name) { list.append(item_path, [PropertySegment(field_name)]) },
+    catalogue,
   )
 }
 
@@ -420,6 +487,7 @@ pub fn validate_array_items(
   item_schema: SchemaProperty,
   array_value: Value,
   selected: List(#(FieldPath, Int)),
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   case array_value {
     ArrayValue(items) ->
@@ -434,6 +502,7 @@ pub fn validate_array_items(
           item_schema,
           item_values,
           selected,
+          catalogue,
         )
       })
       |> list.flatten
@@ -447,6 +516,7 @@ pub fn validate_object_fields(
   schema_prop: SchemaProperty,
   values: Dict(String, Value),
   selected: List(#(FieldPath, Int)),
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   validate_resolved_props(
     schema_prop,
@@ -454,6 +524,7 @@ pub fn validate_object_fields(
     object_path,
     selected,
     fn(field_name) { list.append(object_path, [PropertySegment(field_name)]) },
+    catalogue,
   )
 }
 
@@ -469,6 +540,7 @@ fn validate_resolved_props(
   own_path: FieldPath,
   selected: List(#(FieldPath, Int)),
   key_for: fn(String) -> FieldPath,
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   // `resolve_effective_property` now operates on a `Value` tree. Wrap
   // the local Dict into the equivalent `ObjectValue`; broader Dict→Value
@@ -491,9 +563,22 @@ fn validate_resolved_props(
         // Nested validation has no UiSchema access and nested image-upload
         // is unsupported, so no widget-specific rules apply here.
         let own_errors =
-          validate_field(field_path, field_value, field_prop, is_required, None)
+          validate_field(
+            field_path,
+            field_value,
+            field_prop,
+            is_required,
+            None,
+            catalogue,
+          )
         let nested =
-          validate_nested(field_path, field_prop, field_value, selected)
+          validate_nested(
+            field_path,
+            field_prop,
+            field_value,
+            selected,
+            catalogue,
+          )
         list.append(own_errors, nested)
       })
     None -> []
@@ -510,6 +595,7 @@ fn validate_array_constraints(
   field_path: FieldPath,
   constraints: Option(types.ArrayConstraints),
   value: Option(Value),
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   case constraints, value {
     Some(c), Some(ArrayValue(items)) -> {
@@ -517,7 +603,9 @@ fn validate_array_constraints(
       let min_errors = case c.min_items {
         Some(min) ->
           case count < min {
-            True -> [error.from_failure(field_path, messages.MinItems(min))]
+            True -> [
+              error.from_failure(catalogue, field_path, messages.MinItems(min)),
+            ]
             False -> []
           }
         None -> []
@@ -525,7 +613,9 @@ fn validate_array_constraints(
       let max_errors = case c.max_items {
         Some(max) ->
           case count > max {
-            True -> [error.from_failure(field_path, messages.MaxItems(max))]
+            True -> [
+              error.from_failure(catalogue, field_path, messages.MaxItems(max)),
+            ]
             False -> []
           }
         None -> []
@@ -546,7 +636,9 @@ fn validate_array_constraints(
         && list.length(list.unique(non_blank_items))
         < list.length(non_blank_items)
       {
-        True -> [error.from_failure(field_path, messages.UniqueItems)]
+        True -> [
+          error.from_failure(catalogue, field_path, messages.UniqueItems),
+        ]
         False -> []
       }
       list.flatten([min_errors, max_errors, unique_errors])
@@ -561,6 +653,7 @@ pub fn validate_nested(
   field_prop: SchemaProperty,
   field_value: Option(Value),
   selected: List(#(FieldPath, Int)),
+  catalogue: i18n.Messages,
 ) -> List(ValidationError) {
   // See `normalize_multi_select_empty`: a checkbox group's `[]` is the
   // absent key, so `minItems`/`maxItems`/`uniqueItems` must not fire on it
@@ -574,8 +667,9 @@ pub fn validate_nested(
           prefix,
           field_prop.array_constraints,
           field_value,
+          catalogue,
         ),
-        validate_array_items(prefix, item_subschema, av, selected),
+        validate_array_items(prefix, item_subschema, av, selected, catalogue),
       )
     }
     Some(types.ArrayType), None ->
@@ -583,6 +677,7 @@ pub fn validate_nested(
         prefix,
         field_prop.array_constraints,
         field_value,
+        catalogue,
       )
     Some(types.ObjectType), _ ->
       case field_value {
@@ -592,6 +687,7 @@ pub fn validate_nested(
             field_prop,
             dict.from_list(fields),
             selected,
+            catalogue,
           )
         _ -> []
       }
