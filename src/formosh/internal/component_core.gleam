@@ -12,6 +12,8 @@ import formosh/form/model.{
 }
 import formosh/form/update.{validate_all_fields}
 import formosh/form/view
+import formosh/i18n
+import formosh/i18n/key
 import formosh/schema/parser
 import formosh/schema/types.{type JsonSchema, type Value}
 import formosh/schema/ui_parser
@@ -49,6 +51,8 @@ pub type Model {
     upload_base_url: Option(String),
     // Parsed UiSchema (presentation hints parallel to `schema`)
     ui_schema: UiSchema,
+    // Message catalogue for built-in UI strings (locale + host overrides)
+    messages: i18n.Messages,
     // Optional cross-field validator received via the `validator` JS property
     validator: Option(Validator(FormModel)),
   )
@@ -65,6 +69,7 @@ pub fn init(_flags) -> #(Model, Effect(Msg)) {
       read_only: False,
       upload_base_url: None,
       ui_schema: empty_ui_schema(),
+      messages: i18n.default(),
       validator: None,
     ),
     effect.none(),
@@ -84,6 +89,8 @@ pub type Msg {
   ReadOnlyChanged(Bool)
   UploadBaseUrlChanged(String)
   UiSchemaChanged(UiSchema)
+  LocaleChanged(i18n.Locale)
+  MessagesChanged(dict.Dict(key.Key, String))
   ValidatorChanged(Dynamic)
 
   // Form messages (wrapped)
@@ -139,6 +146,9 @@ fn reinitialize_form_with_schema(model: Model, schema: JsonSchema) -> Model {
       upload_base_url: model.upload_base_url,
       validator: model.validator,
       read_only: model.read_only,
+      // `init_with_full_config` reset the catalogue to the default, so
+      // carry the component's locale/overrides over explicitly.
+      messages: model.messages,
     )
   // Validate the form initially to check required fields
   let validated_form = validate_all_fields(form_model_resolved)
@@ -272,6 +282,38 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
             ..new_model,
             form_model: Some(FormModel(..form_model, ui_schema: ui)),
           )
+        None -> new_model
+      }
+      #(final_model, effect.none())
+    }
+
+    LocaleChanged(locale) -> {
+      // Presentation-only patch (like `UiSchemaChanged`): swap the fallback
+      // locale, keep values and overrides. Stored errors carry already
+      // materialised text, so re-run validation to re-translate them.
+      let messages = i18n.with_locale(model.messages, locale)
+      let new_model = Model(..model, messages: messages)
+      let final_model = case new_model.form_model {
+        Some(form_model) -> {
+          let patched = FormModel(..form_model, messages: messages)
+          Model(..new_model, form_model: Some(validate_all_fields(patched)))
+        }
+        None -> new_model
+      }
+      #(final_model, effect.none())
+    }
+
+    MessagesChanged(overrides) -> {
+      // The `messages` attribute REPLACES the whole override set (an empty
+      // dict clears it). Re-run validation like `LocaleChanged`: stored
+      // errors carry already materialised text that must re-translate.
+      let messages = i18n.with_overrides(model.messages, overrides)
+      let new_model = Model(..model, messages: messages)
+      let final_model = case new_model.form_model {
+        Some(form_model) -> {
+          let patched = FormModel(..form_model, messages: messages)
+          Model(..new_model, form_model: Some(validate_all_fields(patched)))
+        }
         None -> new_model
       }
       #(final_model, effect.none())
@@ -424,6 +466,40 @@ pub fn parse_ui_schema_attr(value: String) -> Result(Msg, Nil) {
   }
 }
 
+/// Parse the `locale` attribute (`"en"`, `"ru"`) into a `LocaleChanged`
+/// message. `""` — what Lustre passes when the attribute is removed — and
+/// unknown values fall back to English; unknown ones warn first.
+pub fn parse_locale_attr(value: String) -> Result(Msg, Nil) {
+  case string.trim(value) {
+    "" | "en" -> Ok(LocaleChanged(i18n.En))
+    "ru" -> Ok(LocaleChanged(i18n.Ru))
+    other -> {
+      console.warn(
+        "formosh: unknown locale: \"" <> other <> "\" (supported: en, ru)",
+      )
+      Ok(LocaleChanged(i18n.En))
+    }
+  }
+}
+
+/// Parse the `messages` attribute (JSON object of canonical key names to
+/// texts) into a `MessagesChanged` message. Unknown keys are skipped with a
+/// warning (`i18n.parse_with_warning`); the parsed set REPLACES the whole
+/// override set.
+pub fn parse_messages_attr(value: String) -> Result(Msg, Nil) {
+  let #(parsed, warning) = i18n.parse_with_warning(value)
+  let _ = option.map(warning, console.warn)
+  case parsed {
+    Ok(overrides) -> Ok(MessagesChanged(overrides))
+    Error(error) -> {
+      io.println_error(
+        "formosh: messages parse error: " <> string.inspect(error),
+      )
+      Error(Nil)
+    }
+  }
+}
+
 /// Parse a boolean-flag attribute (`show-readonly-fields`, `read-only`).
 /// Strict: only the exact string `"true"` is truthy.
 pub fn parse_bool_attr(value: String) -> Bool {
@@ -449,7 +525,9 @@ pub fn view(model: Model) -> Element(Msg) {
           attribute.attribute("part", "loading"),
         ],
         [
-          element.text("Waiting for schema..."),
+          // Rendered from the component model — no form (and thus no
+          // `FormModel.messages`) exists yet.
+          element.text(i18n.t(model.messages, key.ComponentWaitingForSchema)),
         ],
       )
     }
