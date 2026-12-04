@@ -56,6 +56,8 @@ attribute, hides `readOnly` fields instead of restoring the `"true"` default.
 | `read-only` | `"true"` / `"false"` | `"false"` | Review mode — render the whole form as a static summary |
 | `upload-base-url` | string | unset | Base URL for the image-upload widget (`POST {url}`, `DELETE {url}/{filename}`) |
 | `ui-schema` | JSON string | `{}` | `with_ui_schema_json` — full format in [UiSchema](../reference/ui-schema.md) |
+| `locale` | `"en"` / `"ru"` | `"en"` | UI language for built-in strings and validation messages — unknown values `console.warn` and fall back to English; see [Localization](localization.md) |
+| `messages` | JSON string (object) | `{}` | Per-key text overrides (`"validation.required": "…"`), keyed by catalogue name; **replaces** the whole override set — see [Localization](localization.md) |
 
 > **Removing `initial-values` resets it.** Detaching the attribute passes
 `""`, which the component treats as "no initial values" — the documented
@@ -80,7 +82,10 @@ form.setAttribute('submit-url', 'https://api.example.com/v2/submit');
 ```
 
 Setting `schema` to something unparseable logs a parse error to the console
-and leaves the previous form in place — it does **not** throw.
+and leaves the previous form in place — it does **not** throw. Changing
+`locale` or `messages` also re-runs validation, because stored errors carry
+already materialised text that must re-translate — see
+[Localization](localization.md#changing-language-at-runtime).
 
 ## Custom events
 
@@ -160,15 +165,19 @@ fn my_view(model) {
 The `component.*` attribute helpers (`schema`, `schema_string`,
 `submit_url`, `submit_method`, `initial_values_string`,
 `show_readonly_fields`, `read_only`, `upload_base_url`,
-`ui_schema`, `ui_schema_string`, `on_submit`, `on_change`) mirror the
-HTML attributes one-for-one.
+`ui_schema`, `ui_schema_string`, `locale`, `messages`,
+`messages_string`, `on_submit`, `on_change`) mirror the
+HTML attributes one-for-one. The three localization helpers are covered in
+[Localization](localization.md#lustre-helpers--componentlocale--componentmessages).
 
 ## Read-only (review) mode
 
 Set `read-only="true"` to render the form as a static label→value summary
 instead of editable inputs:
 
-- Enums show their label, booleans show Yes/No.
+- Enums show their label, booleans show Yes/No — the labels come from the
+  message catalogue, so they follow the `locale` /
+  [Localization](localization.md) settings.
 - Nested objects render as groups; arrays of flat objects render as tables.
 - Password fields show a fixed `••••••••` mask instead of the stored value, so
   a review row never reveals a secret. An unset password still shows the usual

@@ -23,6 +23,7 @@ The detailed invariants this file used to inline now live in per-topic digests â
 | `web-component.md` | `<formosh-form>` surface, review mode, styling rules (`::part`, `@layer formosh`, inline-style policy) |
 | `hidden-fields.md` | Hidden/readOnly suppression, the strict submit gate, warn sites |
 | `error-pipeline.md` | How validation errors reach the DOM (touch gate) |
+| `i18n.md` | Message catalogue: where user-facing strings live, key additions, `catalogue` argument convention |
 | `rendering.md` | Widget-choice rules for field renderers |
 | `decoder-patterns.md` / `ffi-patterns.md` | Schema decoding / JS FFI conventions |
 | `generated-files.md` | What is auto-generated (never edit) |

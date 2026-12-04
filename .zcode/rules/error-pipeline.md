@@ -45,9 +45,17 @@ field_common.render_field_errors(errors: List(ValidationError))
   not by rebuilding the Dict manually — `is_valid` is derived from dict size.
 - `mark_field_touched` lives in `update.gleam`, not in field renderers —
   views are pure and must not mutate touched state.
+- Error text is materialised when the `ValidationError` is built:
+  `error.from_failure` renders the message through the i18n catalogue and
+  renderers only format the stored string. Any locale/override change
+  must therefore re-run validation — the web component's
+  `LocaleChanged` / `MessagesChanged` handlers call `validate_all_fields`
+  for this reason.
 
 ## Docs
 
 - Error-visibility semantics (touch gate, array-level exception):
   `docs/guides/configuration.md`
+- Error text vs locale (materialisation rule, key catalogue):
+  `docs/guides/localization.md`
 - What is validated vs parse-only: `docs/reference/schema-keywords.md`

@@ -127,12 +127,18 @@ path and not only from `update`. The call is one
 — so it costs no more than the `validate_all_fields` that already runs on
 every value change.
 
+### Message catalogue — `src/formosh/i18n/`
+
+| Module | Responsibility |
+|--------|----------------|
+| `src/formosh/i18n.gleam` (+ `i18n/key.gleam`, `i18n/en.gleam`, `i18n/ru.gleam`) | Every built-in user-facing string: the typed `Key` catalogue (60 keys) and per-locale dictionaries (English default, Russian) plus the host override set, behind the opaque `Messages` lookup (`form.submit`, `validation.minLength`, …). `key.gleam` is a separate module so the per-locale dictionaries don't cycle with `Messages`; the dictionaries are exhaustive `case`s, so a new key cannot compile until every locale covers it. |
+
 ### Validation — `src/formosh/validation/`
 
 | Module | Responsibility |
 |--------|----------------|
-| `error.gleam` | `ValidationError` type — field path + message + rule. |
-| `messages.gleam` | Human-readable message templates per rule. |
+| `error.gleam` | `ValidationError` type — field path + message + rule; `from_failure` maps a `ValidationFailure` to its catalogue key and materialises the text through the form's `Messages`. |
+| `messages.gleam` | The `ValidationFailure` type and its rule key; renders the message text via the catalogue — the templates live in `i18n`, not here. |
 | `field_requirements.gleam` | Computes which fields are required (handles conditionals). |
 | `cross_validator.gleam` | Pluggable cross-field validator (`with_validator`) for rules JSON Schema can't express. |
 

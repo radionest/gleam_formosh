@@ -132,6 +132,11 @@ their label, booleans Yes/No, nested objects as groups, arrays of flat objects
 as tables; Submit/Reset are hidden. Useful for displaying stored values of
 records that are not editable. Style it via the `readonly-*` parts (see below).
 
+Built-in UI strings — buttons, widget labels, validation messages — come
+from a message catalogue and follow the `locale` attribute (`"en"` default,
+`"ru"` for Russian) or per-key overrides via `messages`; see
+[Localization](docs/guides/localization.md).
+
 Or use inside a Lustre app programmatically:
 
 ```gleam
@@ -369,7 +374,7 @@ The widget is chosen automatically based on schema:
 | `number` / `integer` | number input (with `step` from `multipleOf`) |
 | `number` / `integer` + `enum` or `oneOf` with const/title | radio buttons (≤5) or select (>5), storing the typed const |
 | `number` / `integer` + `ui:widget: "range"` + both bounds (`minimum` / `exclusiveMinimum` and `maximum` / `exclusiveMaximum`) | slider (native range input) with a value readout, stepping by `multipleOf` — whole numbers without one; otherwise the number input stays — [details](docs/reference/widgets.md#slider-uiwidget-range) |
-| `boolean` | Yes/No radio buttons |
+| `boolean` | Yes/No radio buttons (labels follow the `locale` attribute — English by default, `"ru"` for Да/Нет) | |
 | `array` | dynamic list with add/remove controls |
 | `array` + `uniqueItems` + scalar `enum`/`oneOf` items | checkbox group (one checkbox per option) |
 | `object` | nested fieldset |

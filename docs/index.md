@@ -50,6 +50,10 @@ Gleam required. Start here if you're not a Gleam project.
 **"I'm embedding Formosh in a Lustre app."**
 [Quickstart](guides/quickstart.md) → [Configuration](guides/configuration.md) → [Public API](reference/api.md).
 
+**"I need the built-in strings in another language."**
+[Localization](guides/localization.md) — the message catalogue, the
+`locale` attribute / `with_locale` builder, per-key overrides.
+
 **"I need to know which JSON Schema keywords work."**
 [Schema Keywords](reference/schema-keywords.md) → [Widget Selection](reference/widgets.md).
 
