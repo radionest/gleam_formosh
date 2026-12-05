@@ -466,7 +466,11 @@ the ui-schema alone (step 2); a consumer's project CSS needs no
 **Goal.** Translated labels, error messages, and every other built-in
 user-facing string (form chrome, widget labels, submit results).
 
-**Scope:** S. **Breaking:** no.
+**Scope:** S. **Breaking:** yes, for Gleam consumers — `FormConfig`,
+`FormModel` and `FieldRenderCtx` gained a `messages` field and the
+validators take the catalogue as their last argument, so construction
+without a `..` spread and direct validator calls need updating; strings
+that were Russian now default to English (see `docs/reference/api.md`).
 
 - [x] `formosh.with_locale(locale)` — switches the built-in dictionary;
   the shipped API is typed (`i18n.En` / `i18n.Ru`), superseding this

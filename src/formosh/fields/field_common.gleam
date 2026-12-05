@@ -277,9 +277,10 @@ pub fn extract_boolean_value(value: Option(types.Value)) -> Bool {
 /// Bundles the values every field renderer needs: where the field lives
 /// (`path`), what schema describes it (`property`), its current value, the
 /// three behavioural flags the parent decides (`is_required`, `is_disabled`,
-/// `is_readonly`), and the presentation hints (`hints`) that pick a widget
-/// and feed widget-specific options. Children build their own ctx via
-/// `make_field_ctx` / `make_child_ctx`.
+/// `is_readonly`), the presentation hints (`hints`) that pick a widget
+/// and feed widget-specific options, and the message catalogue
+/// (`messages`) every built-in string is looked up through. Children
+/// build their own ctx via `make_field_ctx` / `make_child_ctx`.
 ///
 /// **When adding a field here:** also propagate it explicitly in
 /// `make_child_ctx` (the inheritance rule must be picked deliberately —

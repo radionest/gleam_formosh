@@ -27,7 +27,9 @@ import gleam/string
 /// built here are keyed by this path without any intermediate string
 /// round-trip. `effective_widget` is the resolved `ui:widget` choice
 /// supplied by the caller — `validator` itself doesn't
-/// know about `UiSchema`.
+/// know about `UiSchema`. `catalogue` supplies the message texts; it is
+/// the last argument because validators are pure functions with no
+/// `model` to read it from.
 pub fn validate_field(
   field_path: FieldPath,
   value: Option(Value),
@@ -462,6 +464,7 @@ fn validate_url(url: String) -> Bool {
 /// of the resolved schema is validated. `selected` carries the active union
 /// branch per field path. Errors carry the path
 /// `[..array_path, ArraySegment(index), PropertySegment(field)]`.
+/// `catalogue` supplies the message texts.
 pub fn validate_array_item(
   array_path: FieldPath,
   index: Int,
@@ -482,6 +485,7 @@ pub fn validate_array_item(
 }
 
 /// Validate every row of an array against item-level union/conditional rules.
+/// `catalogue` supplies the message texts.
 pub fn validate_array_items(
   array_path: FieldPath,
   item_schema: SchemaProperty,
@@ -511,6 +515,7 @@ pub fn validate_array_items(
 }
 
 /// Validate every field of a nested object against its schema.
+/// `catalogue` supplies the message texts.
 pub fn validate_object_fields(
   object_path: FieldPath,
   schema_prop: SchemaProperty,
@@ -648,6 +653,7 @@ fn validate_array_constraints(
 }
 
 /// Recurse into nested object/array structures and collect their errors.
+/// `catalogue` supplies the message texts.
 pub fn validate_nested(
   prefix: FieldPath,
   field_prop: SchemaProperty,

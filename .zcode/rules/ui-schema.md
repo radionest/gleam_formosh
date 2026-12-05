@@ -23,10 +23,10 @@ Full reference: `docs/reference/ui-schema.md`.
   hidden when the array has one item or fewer; the controls expose classes
   `move-array-item-up` / `move-array-item-down`.
 - `ui:options` on an array node additionally supports `collapseCompleted`
-  (bool, default `false`), `collapseCompletedLabel` (string, default
-  `"Collapse completed"`), and `summaryFields` (string[], default `[]` —
-  every scalar field of the row's resolved schema, in schema order, arrays
-  and objects excluded). See
+  (bool, default `false`), `collapseCompletedLabel` (string; default is
+  the `collapse.completed` catalogue text, so it follows the locale), and
+  `summaryFields` (string[], default `[]` — every scalar field of the
+  row's resolved schema, in schema order, arrays and objects excluded). See
   `docs/reference/ui-schema.md#collapse-completed-array-rows` and
   `docs/reference/widgets.md#collapsing-completed-rows`.
 - `ui:accept` / `ui:maxFileSize` are only honoured when

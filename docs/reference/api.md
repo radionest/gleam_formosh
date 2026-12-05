@@ -90,10 +90,10 @@ spelled out in the `with_validator` doc comment in `src/formosh.gleam`.
 > the validation messages — now come from a message catalogue; pick a
 > locale with `with_locale` (or the web component's `locale` attribute) and
 > override individual keys with `with_messages` — see
-> [Localization](../guides/localization.md). `FormConfig` gained a
-> `messages: i18n.Messages` field, so code constructing the record by hand
-> must add it — `formosh/i18n.default()` (English, no overrides) is the
-> new default.
+> [Localization](../guides/localization.md). `FormConfig`, `FormModel` and
+> `FieldRenderCtx` each gained a `messages: i18n.Messages` field, so code
+> constructing those records by hand must add it —
+> `formosh/i18n.default()` (English, no overrides) is the new default.
 
 ## Reading form state
 
