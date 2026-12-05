@@ -94,6 +94,13 @@ spelled out in the `with_validator` doc comment in `src/formosh.gleam`.
 > `FieldRenderCtx` each gained a `messages: i18n.Messages` field, so code
 > constructing those records by hand must add it —
 > `formosh/i18n.default()` (English, no overrides) is the new default.
+> Direct calls into the lower layers changed shape too: the validation
+> functions (`formosh/schema/validator`, `formosh/validation/error`,
+> `formosh/validation/messages`, `formosh/validation/field_requirements`)
+> and the renderer helpers (`formosh/fields/value_display`,
+> `formosh/fields/array_collapse`, `formosh/fields/swipe_review`,
+> `formosh/form/union_resolver`) take the catalogue as their last
+> argument.
 
 ## Reading form state
 
