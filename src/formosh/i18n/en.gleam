@@ -1,6 +1,9 @@
 // English dictionary. Exhaustive over `key.Key` — a new key fails to
-// compile here until it has a text. These are the default texts; they are
-// byte-identical to the strings previously inlined in the renderers.
+// compile here until it has a text. These are the default texts. Where the
+// string was English before, the text is byte-identical to the literal
+// formerly inlined in the renderer; `ArrayAdd`, `ArrayRemove`, `SwipeBack`,
+// `SwipeFillRemaining` and `SwipeAllReviewed` are new texts that replaced
+// Russian ones.
 
 import formosh/i18n/key.{type Key}
 
