@@ -18,8 +18,10 @@ suppressed-path errors whenever they are the *only* blockers. It is emitted
 from `component_core` at form (re)initialisation — the submit button is
 `disabled` in this state, so `FormSubmit` never fires through
 `<formosh-form>` — via `component_core.hidden_blocks_warn` wrapping
-`update.warn_only_hidden_blocks_effect`; `update.FormSubmit` emits the same
-warn for headless `model.init` embeddings that have no disabled-button gate.
+`update.warn_only_hidden_blocks_effect`; `update.ResetForm` emits it too —
+it re-validates the reset model, so a reset lands in the same
+disabled-button state. `update.FormSubmit` emits the same warn for headless
+`model.init` embeddings that have no disabled-button gate.
 These are the only warn sites — entering the state mid-session (a value
 change flipping a conditional branch, or a dynamic `UiSchemaChanged`) does
 not emit it; tracked in #65. Visible errors keep the warn silent since the

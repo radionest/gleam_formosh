@@ -216,3 +216,37 @@ pub fn form_opts_out_of_native_constraint_validation_test() {
   |> string.contains("novalidate")
   |> should.be_true()
 }
+
+// Reset re-validates. `model.reset` starts from `is_valid: True`, so without
+// a validation pass Submit stayed enabled on an emptied form and a click
+// blocked silently — the errors sit behind the emptied touch gate. After a
+// reset the gate must match a freshly initialised form.
+pub fn reset_blocks_submit_again_test() {
+  let schema = schema_with([#("x", string_prop())], ["x"])
+  let assert #(filled, _) =
+    update.update(
+      model.init(schema),
+      model.UpdateFieldPath(path.from_field_name("x"), types.StringValue("ok")),
+    )
+  model.can_submit(filled) |> should.be_true()
+
+  let assert #(reset, _) = update.update(filled, model.ResetForm)
+  model.can_submit(reset) |> should.be_false()
+  reset.errors
+  |> dict.keys()
+  |> should.equal([path.to_string(path.from_field_name("x"))])
+  reset.touched_fields |> should.equal([])
+}
+
+// The gate is re-computed, not forced off: a form with nothing required
+// keeps Submit enabled after a reset.
+pub fn reset_keeps_submit_enabled_when_valid_test() {
+  let schema = schema_with([#("x", string_prop())], [])
+  let assert #(filled, _) =
+    update.update(
+      model.init(schema),
+      model.UpdateFieldPath(path.from_field_name("x"), types.StringValue("ok")),
+    )
+  let assert #(reset, _) = update.update(filled, model.ResetForm)
+  model.can_submit(reset) |> should.be_true()
+}

@@ -95,10 +95,10 @@ a row's active branch are not collected.
 `model.can_submit` is strict — suppressed required fields block submit.
 `model.is_valid_for_submit` is the permissive alternative (suppressed errors
 ignored), and `model.hidden_errors` returns the suppressed slice for custom
-diagnostics. The `console.warn` for a hidden-only block fires from two sites
-only — component (re)initialisation and the `FormSubmit` handler — via
-`update.warn_only_hidden_blocks_effect`; entering the state mid-session does
-not warn (#65). See [Update](update.md).
+diagnostics. The `console.warn` for a hidden-only block fires from three
+sites only — component (re)initialisation, `ResetForm` and the `FormSubmit`
+handler — via `update.warn_only_hidden_blocks_effect`; entering the state
+mid-session does not warn (#65). See [Update](update.md).
 
 ## Cross-links
 

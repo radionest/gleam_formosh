@@ -257,6 +257,11 @@ test("moving the thumb updates the model live along the grid", async () => {
   );
   const resetScore = await rangeState("score");
   assert.equal(resetScore.value, "1");
+  assert.equal(
+    await submitDisabled(),
+    true,
+    "a reset gates Submit like a fresh form — the required slider is empty again",
+  );
 });
 
 test("slider values reach the model as numbers", async () => {

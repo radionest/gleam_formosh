@@ -65,6 +65,15 @@ formosh-form::part(submit) { background: #08a; color: white; }
 `::part()` is the recommended selector surface because it's the contract: the part
 names are stable even if the internal class names or DOM structure change.
 
+Interactive states ride on the part, and formosh gives the buttons no look of
+its own — so a Submit it has `disabled` (the form is invalid, or a submission
+is in flight) looks exactly like an enabled one until the page styles that
+state:
+
+```css
+formosh-form::part(submit):disabled { opacity: 0.5; cursor: not-allowed; }
+```
+
 ## 2. `data-*` attributes for state
 
 Some elements carry `data-*` attributes that mirror their interaction
