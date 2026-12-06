@@ -34,13 +34,14 @@ export function openFilePicker(accept, maxFileSize, uploadUrl, onStarted, onUplo
       .then((r) => {
         if (!r.ok) {
           onError(tempId, "failed", [String(r.status)]);
-          return null;
+          // `undefined`, not `null`: `null` is a valid JSON body.
+          return undefined;
         }
         return r.json();
       })
       .then((data) => {
-        if (data === null) return;
-        if (!data.url) {
+        if (data === undefined) return;
+        if (!data?.url) {
           onError(tempId, "missingUrl", []);
           return;
         }
