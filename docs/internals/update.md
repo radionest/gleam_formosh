@@ -92,6 +92,14 @@ handler, `NoSubmit` answers immediately — and every path dispatches
 diagnostic `console.warn` when the *only* blockers sit on UI-suppressed
 paths (see [Visibility](visibility.md)).
 
+`ResetForm` rebuilds the model through `model.reset` — defaults re-applied,
+arrays topped up to `minItems` against the raw and then the resolved schema,
+as (re)initialisation does — and runs `validate_all_fields` on the result, so
+Submit is `disabled` again while a required field is empty. The errors stay
+behind the touch gate (`touched_fields` is emptied), except array-level ones,
+which always render. A hidden-only block warns here as it does at
+(re)initialisation.
+
 Widget events never trust the render: `ToggleOption` resolves the new
 checkbox-group selection against `model.values` and the resolved options
 (`model.selected_options`, `model.at_max_items`), then forwards to

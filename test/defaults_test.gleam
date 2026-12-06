@@ -1,6 +1,7 @@
 import formosh/form/defaults
 import formosh/form/model
 import formosh/form/path
+import formosh/form/update
 import formosh/schema/parser
 import formosh/schema/types.{
   ArrayValue, BooleanValue, IntegerValue, NullValue, ObjectValue, StringValue,
@@ -375,6 +376,72 @@ pub fn reset_reapplies_defaults_test() {
   let after_reset = model.reset(m)
   model.get_value_at_path(after_reset, path.from_field_name("is_resected"))
   |> should.equal(Some(BooleanValue(False)))
+}
+
+// `lesions` exists only in the root `then` branch, which the `kind` default
+// activates.
+const then_revealed_array_schema = "{
+  \"type\": \"object\",
+  \"properties\": { \"kind\": { \"type\": \"string\", \"default\": \"a\" } },
+  \"if\": { \"properties\": { \"kind\": { \"const\": \"a\" } } },
+  \"then\": {
+    \"properties\": {
+      \"lesions\": {
+        \"type\": \"array\",
+        \"minItems\": 1,
+        \"items\": {
+          \"type\": \"object\",
+          \"properties\": { \"n\": { \"type\": \"integer\", \"default\": 1 } },
+          \"required\": [\"n\"]
+        }
+      }
+    },
+    \"required\": [\"lesions\"]
+  }
+}"
+
+// `data` is branch 0 of a union; with no stored selection the resolver
+// falls back to it (design D8).
+const union_branch_array_schema = "{
+  \"type\": \"object\",
+  \"properties\": {
+    \"data\": {
+      \"anyOf\": [
+        {
+          \"type\": \"array\",
+          \"minItems\": 1,
+          \"items\": {
+            \"type\": \"object\",
+            \"properties\": { \"n\": { \"type\": \"integer\", \"default\": 1 } },
+            \"required\": [\"n\"]
+          }
+        },
+        { \"type\": \"string\" }
+      ]
+    }
+  },
+  \"required\": [\"data\"]
+}"
+
+// An array that is absent from the raw schema and only appears after
+// resolution — in a root `then` branch, or as a union's branch 0 — has to be
+// topped up on reset against the *resolved* schema, the way (re)initialisation
+// does. Against the raw schema alone it stayed at 0 rows, and once Reset
+// re-validates that left Submit disabled with no visible error.
+fn assert_reset_tops_up(schema_json: String, array_name: String) {
+  let m = init_with(schema_json, dict.new())
+  let #(reset, _) = update.update(m, model.ResetForm)
+  model.get_value_at_path(reset, path.from_field_name(array_name))
+  |> should.equal(Some(ArrayValue([ObjectValue([#("n", IntegerValue(1))])])))
+  model.can_submit(reset) |> should.be_true()
+}
+
+pub fn reset_tops_up_array_revealed_by_a_root_then_test() {
+  assert_reset_tops_up(then_revealed_array_schema, "lesions")
+}
+
+pub fn reset_tops_up_array_revealed_by_a_union_branch_test() {
+  assert_reset_tops_up(union_branch_array_schema, "data")
 }
 
 // --- new_array_item ----------------------------------------------------------

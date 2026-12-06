@@ -122,6 +122,10 @@ form.addEventListener('formosh-submit', (e) => {
 | `formosh-submitting` | A submit attempt starts | `{ status: "submitting" }` |
 | `formosh-submit` | Submit completes (success or failure) | `{ status: "success", data }` or `{ status: "error", error }` |
 
+`formosh-change` also fires after **Reset**: `detail.isValid` is the validity
+of the reset form, so it is `false` while a required field is empty — the
+same state in which the Submit button is disabled.
+
 Events fire when the form's state changes, before Lustre schedules the
 shadow-DOM patch for the next animation frame. A listener that reads the
 rendered form (not `e.detail`) should wait two nested

@@ -216,3 +216,54 @@ pub fn form_opts_out_of_native_constraint_validation_test() {
   |> string.contains("novalidate")
   |> should.be_true()
 }
+
+// Reset re-validates. `model.reset` starts from `is_valid: True`, so without
+// a validation pass Submit stayed enabled on an emptied form and a click
+// blocked silently — the errors sit behind the emptied touch gate. After a
+// reset a missing required field must block Submit again.
+pub fn reset_blocks_submit_again_test() {
+  let schema = schema_with([#("x", string_prop())], ["x"])
+  let #(filled, _) =
+    update.update(
+      model.init(schema),
+      model.UpdateFieldPath(path.from_field_name("x"), types.StringValue("ok")),
+    )
+  model.can_submit(filled) |> should.be_true()
+
+  let #(reset, _) = update.update(filled, model.ResetForm)
+  model.can_submit(reset) |> should.be_false()
+  reset.errors
+  |> dict.keys()
+  |> should.equal([path.to_string(path.from_field_name("x"))])
+  reset.touched_fields |> should.equal([])
+}
+
+// The gate is re-computed, not forced off: a form with nothing required
+// keeps Submit enabled after a reset.
+pub fn reset_keeps_submit_enabled_when_valid_test() {
+  let schema = schema_with([#("x", string_prop())], [])
+  let #(filled, _) =
+    update.update(
+      model.init(schema),
+      model.UpdateFieldPath(path.from_field_name("x"), types.StringValue("ok")),
+    )
+  let #(reset, _) = update.update(filled, model.ResetForm)
+  model.can_submit(reset) |> should.be_true()
+}
+
+// Reset into a hidden-only block lands in the state the hidden-blocks warn
+// fires from: every visible error clear, the only blockers on UI-suppressed
+// paths. Submit is disabled there, so `ResetForm` carries the warn itself —
+// this pins the state it reads.
+pub fn reset_into_hidden_only_block_keeps_warn_state_test() {
+  let schema = schema_with([#("x", string_prop())], ["x"])
+  let m =
+    FormModel(
+      ..model.init(schema),
+      ui_schema: ui("{\"x\":{\"ui:widget\":\"hidden\"}}"),
+    )
+  let #(reset, _) = update.update(m, model.ResetForm)
+  model.can_submit(reset) |> should.be_false()
+  model.is_valid_for_submit(reset) |> should.be_true()
+  model.hidden_errors(reset) |> dict.keys() |> should.equal(["x"])
+}

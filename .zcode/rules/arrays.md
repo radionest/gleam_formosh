@@ -17,6 +17,11 @@ component re-init — topping arrays up to `minItems` (checkbox-group arrays —
 the user; validation reports under-min instead). New values-recompute paths
 must call it too.
 
+`model.reset` and component (re)initialisation then run a second pass against
+the resolved schema — an array that only a root `then` or a union branch
+reveals is absent from the raw one. Bare `model.init*` reconciles against the
+raw schema only.
+
 Validation likewise runs on every update path —
 `array_collapse.incomplete_rows` leans on that invariant and skips its
 per-render validation pass once `model.errors` is populated or anything is

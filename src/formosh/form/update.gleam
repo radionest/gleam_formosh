@@ -321,8 +321,11 @@ pub fn update(model: FormModel, msg: FormMsg) -> #(FormModel, Effect(FormMsg)) {
     }
 
     ResetForm -> {
-      let new_model = model.reset(model)
-      #(new_model, effect.none())
+      // Re-validate: the reset model starts `is_valid: True`, which would
+      // leave Submit enabled on an empty form, and a click would then block
+      // silently — its errors sit behind the emptied touch gate.
+      let validated_model = validate_all_fields(model.reset(model))
+      #(validated_model, warn_only_hidden_blocks_effect(validated_model))
     }
 
     WidgetEvent(ImageUpload(image_event)) ->
@@ -932,14 +935,16 @@ fn serialize_values(m: FormModel) -> String {
 /// the schema bug (typically a hidden / readOnly-suppressed field that is
 /// `required` but has no `default` and no programmatic value).
 ///
-/// Called from two sites. The primary one is `component`'s form
+/// Called from three sites. The primary one is `component`'s form
 /// (re)initialisation: the submit button is rendered `disabled` whenever
 /// `!can_submit`, so a hidden-only block disables it from the first render
 /// and `FormSubmit` is never dispatched. The warn therefore has to fire when
 /// the blocked state is *entered* (init / re-init), not on a click that can
-/// never happen. It is also emitted from the `FormSubmit` handler for
-/// headless embeddings that dispatch `FormSubmit` directly against
-/// `model.init` (no disabled-button gate in front of it).
+/// never happen. `ResetForm` re-validates the reset model into that same
+/// disabled-button state and emits it for the same reason. It is also emitted
+/// from the `FormSubmit` handler for headless embeddings that dispatch
+/// `FormSubmit` directly against `model.init` (no disabled-button gate in
+/// front of it).
 ///
 /// Fires only when `is_valid_for_submit` holds (every visible error clear)
 /// and the hidden-error slice is non-empty, so a `default` that satisfies
