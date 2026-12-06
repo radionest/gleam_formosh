@@ -220,7 +220,7 @@ pub fn form_opts_out_of_native_constraint_validation_test() {
 // Reset re-validates. `model.reset` starts from `is_valid: True`, so without
 // a validation pass Submit stayed enabled on an emptied form and a click
 // blocked silently — the errors sit behind the emptied touch gate. After a
-// reset the gate must match a freshly initialised form.
+// reset a missing required field must block Submit again.
 pub fn reset_blocks_submit_again_test() {
   let schema = schema_with([#("x", string_prop())], ["x"])
   let assert #(filled, _) =

@@ -321,10 +321,9 @@ pub fn update(model: FormModel, msg: FormMsg) -> #(FormModel, Effect(FormMsg)) {
     }
 
     ResetForm -> {
-      // Re-validate so the gate matches a freshly initialised form: the
-      // reset model starts `is_valid: True`, which would leave Submit
-      // enabled on an empty form, and a click would then block silently —
-      // its errors sit behind the emptied touch gate.
+      // Re-validate: the reset model starts `is_valid: True`, which would
+      // leave Submit enabled on an empty form, and a click would then block
+      // silently — its errors sit behind the emptied touch gate.
       let validated_model = validate_all_fields(model.reset(model))
       #(validated_model, warn_only_hidden_blocks_effect(validated_model))
     }
