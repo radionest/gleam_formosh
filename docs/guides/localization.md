@@ -21,7 +21,7 @@ add a language of your own without forking the library.
 - Array Add/Remove button labels.
 - Boolean Yes/No radio labels.
 - The select dropdown's empty-option placeholder.
-- Image-upload texts (button and alt texts).
+- Image-upload texts (button and alt texts, upload error texts).
 - Swipe-review texts (Back, Mark remaining as…, All zones reviewed, the
   Yes/No/Skip answer defaults, Hide answered).
 - Union branch-chooser fallback labels (`Option 2`, the type names) —
@@ -159,10 +159,17 @@ column lists the shipped Russian dictionary, which is a draft.
 | `upload.failed` | `UploadFailed` | `{status}` | Upload failed: {status} | Ошибка загрузки: {status} |
 | `upload.missingUrl` | `UploadMissingUrl` | | Server response missing 'url' field | В ответе сервера отсутствует поле 'url' |
 
-The `upload.*` keys are in the catalogue, but the image-upload widget's
-upload errors still come from its JavaScript FFI in English — wiring the
-widget to these keys is planned follow-up work. Overriding them has no
-visible effect yet.
+The image-upload widget's JavaScript FFI reports errors as codes with a
+details list instead of English text: `tooLarge` carries the file and max
+sizes in MB, `failed` the HTTP status, `missingUrl` nothing, and `other`
+the raw error message. `update.format_upload_error` maps each code to its
+`upload.*` key and substitutes the details from the catalogue at the
+`create_upload_effect` boundary; `other` — and any unknown code — passes
+the raw message through verbatim. Overriding `upload.failed` or
+`upload.missingUrl` changes the text on the widget's error card.
+`upload.tooLarge` is formatted the same way but never reaches the screen:
+an oversized file is rejected before an upload starts, so the widget has
+nowhere to show the error.
 
 ### Submit result (10)
 
@@ -250,7 +257,10 @@ re-render. Validation errors store **already materialised text**, not
 keys, so a bare re-render would keep displaying errors in the old
 language. The `locale` / `messages` handlers therefore patch the model in
 place **and re-run validation**, re-translating every stored error.
-Values, touched state, and (for `locale`) overrides are untouched.
+Values, touched state, and (for `locale`) overrides are untouched. Upload
+error cards are the exception: their text is built from the catalogue as
+it was when the file picker opened, and a later change does not
+re-translate them.
 
 Through the Gleam builders the catalogue is fixed at config time; rebuild
 the app (or use the component) to change it.
@@ -270,9 +280,10 @@ the app (or use the component) to change it.
   are your content and win over the catalogue — the dictionary supplies
   only the *defaults* (e.g. the swipe Yes/No/Skip buttons, the collapse
   toggle caption).
-- **Upload error strings.** The image-upload widget reports upload
-  failures through its JavaScript side in English; the `upload.*`
-  catalogue keys are not wired up yet.
+- **Raw upload transport errors.** A failed upload is translated only
+  when its code is catalogued (`failed`, `missingUrl`); a network failure
+  or a non-JSON response arrives as the `other` code and its raw
+  JavaScript error message is shown verbatim.
 
 ## Reference
 

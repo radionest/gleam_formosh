@@ -47,6 +47,8 @@ pub type Model {
     schema_error: Option(String),
     ui_schema_error: Option(String),
     css: String,
+    // The form's UI locale ("en" | "ru"); patched onto <formosh-form> in place.
+    locale: String,
     // Bumped to recreate <formosh-form>: Lustre copies page stylesheets
     // into its shadow root only once, when the element is created.
     form_key: Int,
@@ -65,6 +67,7 @@ pub type Msg {
   UiSchemaEdited(String)
   CssEdited(String)
   CssCommitted
+  LocaleChanged(String)
   FormSubmitted(dict.Dict(String, String))
   ClearSubmissionResult
 }
@@ -114,6 +117,7 @@ pub fn init(_) -> #(Model, effect.Effect(Msg)) {
       schema_error: None,
       ui_schema_error: None,
       css: "",
+      locale: "en",
       form_key: 0,
       available_schemas: schemas,
       error: None,
@@ -181,6 +185,10 @@ pub fn update(model: Model, msg: Msg) -> #(Model, effect.Effect(Msg)) {
       Model(..model, form_key: model.form_key + 1),
       attach_validator_effect(model.selected_schema),
     )
+
+    // No form_key bump: the component patches the locale attribute in
+    // place and re-validates, so entered values survive the switch.
+    LocaleChanged(locale) -> #(Model(..model, locale: locale), effect.none())
 
     FormSubmitted(values) -> {
       let result_message = case dict.get(values, "error") {
@@ -410,8 +418,32 @@ fn info_chips(model: Model) -> Element(Msg) {
   }
   html.div(
     [attribute.class("info-chips")],
-    list.flatten([[chip("json-schema", "2020-12")], ui_chip, validator_chip]),
+    list.flatten([
+      [chip("json-schema", "2020-12")],
+      ui_chip,
+      validator_chip,
+      [locale_select(model.locale)],
+    ]),
   )
+}
+
+fn locale_select(current: String) -> Element(Msg) {
+  html.span([attribute.class("chip")], [
+    html.span([attribute.class("chip-key")], [html.text("locale")]),
+    html.select(
+      [attribute.class("locale-select"), event.on_change(LocaleChanged)],
+      [
+        html.option(
+          [attribute.value("en"), attribute.selected(current == "en")],
+          "en",
+        ),
+        html.option(
+          [attribute.value("ru"), attribute.selected(current == "ru")],
+          "ru",
+        ),
+      ],
+    ),
+  ])
 }
 
 fn chip(key: String, value: String) -> Element(Msg) {
@@ -429,7 +461,7 @@ pub fn form_pane(model: Model) -> Element(Msg) {
           int.to_string(model.form_key),
           element.element(
             "formosh-form",
-            form_attributes(schema_json, model.ui_schema_content),
+            form_attributes(schema_json, model.ui_schema_content, model.locale),
             [],
           ),
         ),
@@ -514,10 +546,12 @@ fn placeholder(message: String) -> Element(Msg) {
 fn form_attributes(
   schema_json: String,
   ui_schema: Option(String),
+  locale: String,
 ) -> List(attribute.Attribute(Msg)) {
   let base = [
     attribute.id(form_element_id),
     attribute.attribute("schema", schema_json),
+    attribute.attribute("locale", locale),
     attribute.attribute("submit-url", submit_url),
     attribute.attribute("submit-method", "POST"),
     event.on("formosh-submit", decode_form_submit()),

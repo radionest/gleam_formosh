@@ -1,5 +1,8 @@
 // FFI bindings for image upload functionality
 
+/// `on_error` receives `#(temp_id, code, details)` where `code` is one of
+/// `"tooLarge"`, `"failed"`, `"missingUrl"`, `"other"` — formatted into
+/// user-facing text by `update.format_upload_error`, never in JS.
 @external(javascript, "./image_upload_ffi.mjs", "openFilePicker")
 pub fn open_file_picker(
   accept: String,
@@ -7,7 +10,7 @@ pub fn open_file_picker(
   upload_url: String,
   on_started: fn(String, String) -> Nil,
   on_uploaded: fn(String, String) -> Nil,
-  on_error: fn(String, String) -> Nil,
+  on_error: fn(String, String, List(String)) -> Nil,
 ) -> Nil {
   // Erlang stub — formosh is a JS-only library
   let _ = accept
