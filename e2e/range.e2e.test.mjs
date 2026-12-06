@@ -260,7 +260,7 @@ test("moving the thumb updates the model live along the grid", async () => {
   assert.equal(
     await submitDisabled(),
     true,
-    "a reset gates Submit like a fresh form — the required slider is empty again",
+    "a reset empties the required slider, so Submit is disabled again",
   );
 });
 

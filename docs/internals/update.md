@@ -96,10 +96,11 @@ paths (see [Visibility](visibility.md)).
 `validate_all_fields` on the result, so Submit is `disabled` again while a
 required field is empty. The errors stay behind the touch gate
 (`touched_fields` is emptied), except array-level ones, which always render.
-A hidden-only block warns here as it does at (re)initialisation. Unlike
-initialisation, `model.reset` reconciles `minItems` against the raw schema
-only, so an array that only union or conditional resolution reveals is not
-topped up after a reset.
+A hidden-only block warns here as it does at (re)initialisation. Unlike the
+component's (re)initialisation, `model.reset` reconciles `minItems` against
+the raw schema only, so an array that only form-level union or conditional
+resolution reveals — a root `then`, or a union branch — is not topped up
+after a reset (per-row resolution still tops up).
 
 Widget events never trust the render: `ToggleOption` resolves the new
 checkbox-group selection against `model.values` and the resolved options
