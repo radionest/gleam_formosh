@@ -1,6 +1,9 @@
-// Validation message catalog. Single source of truth for the human-readable
-// text and the JSON Schema rule key of every validation failure.
+// Validation message catalog. Single source of truth for the rule key of
+// every validation failure; the human-readable text lives in the `i18n`
+// dictionaries and is looked up through the form's `Messages` catalogue.
 
+import formosh/i18n
+import formosh/i18n/key
 import gleam/float
 import gleam/int
 
@@ -26,29 +29,50 @@ pub type ValidationFailure {
   UniqueItems
 }
 
-/// Render the message text for a validation failure.
-pub fn format(failure: ValidationFailure) -> String {
+/// Render the message text for a validation failure through the catalogue
+/// (override first, then the locale dictionary). Number formatting stays
+/// `int.to_string` / `float.to_string` (i.e. `5.0`).
+pub fn format(catalogue: i18n.Messages, failure: ValidationFailure) -> String {
   case failure {
-    Required -> "This field is required"
-    ImageRequired -> "At least one image is required"
-    InvalidImageUpload -> "Invalid image upload value"
-    MinLength(min) -> "Must be at least " <> int.to_string(min) <> " characters"
-    MaxLength(max) -> "Must be at most " <> int.to_string(max) <> " characters"
-    InvalidEmail -> "Invalid email address"
-    InvalidUrl -> "Invalid URL"
-    InvalidType(expected) -> "Must be a " <> expected
-    InvalidBoolean -> "Must be true or false"
-    Minimum(min) -> "Must be at least " <> float.to_string(min)
-    Maximum(max) -> "Must be at most " <> float.to_string(max)
-    ExclusiveMinimum(min) -> "Must be greater than " <> float.to_string(min)
-    ExclusiveMaximum(max) -> "Must be less than " <> float.to_string(max)
+    Required -> i18n.t(catalogue, key.ValidationRequired)
+    ImageRequired -> i18n.t(catalogue, key.ValidationImageRequired)
+    InvalidImageUpload -> i18n.t(catalogue, key.ValidationInvalidImageUpload)
+    MinLength(min) ->
+      i18n.tf(catalogue, key.ValidationMinLength, [
+        #("min", int.to_string(min)),
+      ])
+    MaxLength(max) ->
+      i18n.tf(catalogue, key.ValidationMaxLength, [
+        #("max", int.to_string(max)),
+      ])
+    InvalidEmail -> i18n.t(catalogue, key.ValidationInvalidEmail)
+    InvalidUrl -> i18n.t(catalogue, key.ValidationInvalidUrl)
+    InvalidType(expected) ->
+      i18n.tf(catalogue, key.ValidationInvalidType, [#("expected", expected)])
+    InvalidBoolean -> i18n.t(catalogue, key.ValidationInvalidBoolean)
+    Minimum(min) ->
+      i18n.tf(catalogue, key.ValidationMinimum, [#("min", float.to_string(min))])
+    Maximum(max) ->
+      i18n.tf(catalogue, key.ValidationMaximum, [#("max", float.to_string(max))])
+    ExclusiveMinimum(min) ->
+      i18n.tf(catalogue, key.ValidationExclusiveMinimum, [
+        #("min", float.to_string(min)),
+      ])
+    ExclusiveMaximum(max) ->
+      i18n.tf(catalogue, key.ValidationExclusiveMaximum, [
+        #("max", float.to_string(max)),
+      ])
     MultipleOf(multiple) ->
-      "Must be a multiple of " <> float.to_string(multiple)
-    InvalidEnum -> "Value is not one of the allowed options"
-    PatternMismatch -> "Does not match the required format"
-    MinItems(min) -> "At least " <> int.to_string(min) <> " item(s) required"
-    MaxItems(max) -> "At most " <> int.to_string(max) <> " item(s) allowed"
-    UniqueItems -> "Items must be unique"
+      i18n.tf(catalogue, key.ValidationMultipleOf, [
+        #("multiple", float.to_string(multiple)),
+      ])
+    InvalidEnum -> i18n.t(catalogue, key.ValidationInvalidEnum)
+    PatternMismatch -> i18n.t(catalogue, key.ValidationPatternMismatch)
+    MinItems(min) ->
+      i18n.tf(catalogue, key.ValidationMinItems, [#("min", int.to_string(min))])
+    MaxItems(max) ->
+      i18n.tf(catalogue, key.ValidationMaxItems, [#("max", int.to_string(max))])
+    UniqueItems -> i18n.t(catalogue, key.ValidationUniqueItems)
   }
 }
 

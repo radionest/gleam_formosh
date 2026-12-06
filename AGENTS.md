@@ -23,6 +23,7 @@ The detailed invariants this file used to inline now live in per-topic digests â
 | `web-component.md` | `<formosh-form>` surface, review mode, styling rules (`::part`, `@layer formosh`, inline-style policy) |
 | `hidden-fields.md` | Hidden/readOnly suppression, the strict submit gate, warn sites |
 | `error-pipeline.md` | How validation errors reach the DOM (touch gate) |
+| `i18n.md` | Message catalogue: where user-facing strings live, key additions, `catalogue` argument convention |
 | `rendering.md` | Widget-choice rules for field renderers |
 | `decoder-patterns.md` / `ffi-patterns.md` | Schema decoding / JS FFI conventions |
 | `generated-files.md` | What is auto-generated (never edit) |
@@ -91,7 +92,7 @@ Canonical key format is owned by `formosh/path_format.gleam` (`array_index_segme
 
 ## Web Component
 
-Registers as `<formosh-form>` custom element. Attributes: `schema`, `ui-schema`, `submit-url`, `submit-method`, `initial-values`, `show-readonly-fields`, `read-only`, `upload-base-url`. Emits events: `formosh-ready`, `formosh-submitting`, `formosh-submit`, `formosh-change`. Full guide: `docs/guides/web-component.md`; surface, review mode and styling rules: `.zcode/rules/web-component.md`.
+Registers as `<formosh-form>` custom element. Attributes: `schema`, `ui-schema`, `submit-url`, `submit-method`, `initial-values`, `show-readonly-fields`, `read-only`, `upload-base-url`, `locale`, `messages`. Emits events: `formosh-ready`, `formosh-submitting`, `formosh-submit`, `formosh-change`. Full guide: `docs/guides/web-component.md`; surface, review mode and styling rules: `.zcode/rules/web-component.md`.
 
 ## UiSchema
 

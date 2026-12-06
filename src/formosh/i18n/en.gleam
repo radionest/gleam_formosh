@@ -1,0 +1,73 @@
+// English dictionary. Exhaustive over `key.Key` — a new key fails to
+// compile here until it has a text. These are the default texts. Where the
+// string was English before, the text is byte-identical to the literal
+// formerly inlined in the renderer; `ArrayAdd`, `ArrayRemove`, `SwipeBack`,
+// `SwipeFillRemaining` and `SwipeAllReviewed` are new texts that replaced
+// Russian ones.
+
+import formosh/i18n/key.{type Key}
+
+pub fn t(key: Key) -> String {
+  case key {
+    key.FormSubmit -> "Submit"
+    key.FormSubmitting -> "Submitting..."
+    key.FormReset -> "Reset"
+    key.ArrayAdd -> "Add item"
+    key.ArrayRemove -> "Remove"
+    key.BooleanTrue -> "Yes"
+    key.BooleanFalse -> "No"
+    key.SelectPlaceholder -> "Select an option..."
+    key.ImageAdd -> "Add photo"
+    key.ImageAltUploaded -> "Uploaded image"
+    key.ImageAltUploading -> "Uploading..."
+    key.CollapseCompleted -> "Collapse completed"
+    key.SwipeBack -> "← Back"
+    key.SwipeFillRemaining -> "Mark remaining as \"{label}\""
+    key.SwipeAllReviewed -> "All zones reviewed"
+    key.SwipeAnswerYes -> "Yes"
+    key.SwipeAnswerNo -> "No"
+    key.SwipeAnswerSkip -> "Skip"
+    key.SwipeHideAnswered -> "Hide answered"
+    key.UnionOption -> "Option {n}"
+    key.UnionTypeString -> "String"
+    key.UnionTypeNumber -> "Number"
+    key.UnionTypeInteger -> "Integer"
+    key.UnionTypeBoolean -> "Boolean"
+    key.UnionTypeObject -> "Object"
+    key.UnionTypeArray -> "Array"
+    key.UnionTypeNull -> "Null"
+    key.ComponentWaitingForSchema -> "Waiting for schema..."
+    key.UploadTooLarge -> "File too large: {size}MB (max {max}MB)"
+    key.UploadFailed -> "Upload failed: {status}"
+    key.UploadMissingUrl -> "Server response missing 'url' field"
+    key.SubmitValidated -> "Form validated successfully"
+    key.SubmitGetNotSupported -> "GET method not yet supported"
+    key.SubmitUnsupportedMethod -> "Unsupported HTTP method: {method}"
+    key.SubmitServerError -> "Server error: {body}"
+    key.SubmitHttpError -> "HTTP error: {body}"
+    key.SubmitNetworkError -> "Network connection failed"
+    key.SubmitInvalidUrl -> "Invalid URL: {url}"
+    key.SubmitInvalidResponse -> "Invalid response format"
+    key.SubmitBadBody -> "Invalid request body format"
+    key.SubmitUnexpectedResponse -> "Unexpected response: {body}"
+    key.ValidationRequired -> "This field is required"
+    key.ValidationImageRequired -> "At least one image is required"
+    key.ValidationInvalidImageUpload -> "Invalid image upload value"
+    key.ValidationMinLength -> "Must be at least {min} characters"
+    key.ValidationMaxLength -> "Must be at most {max} characters"
+    key.ValidationInvalidEmail -> "Invalid email address"
+    key.ValidationInvalidUrl -> "Invalid URL"
+    key.ValidationInvalidType -> "Must be a {expected}"
+    key.ValidationInvalidBoolean -> "Must be true or false"
+    key.ValidationMinimum -> "Must be at least {min}"
+    key.ValidationMaximum -> "Must be at most {max}"
+    key.ValidationExclusiveMinimum -> "Must be greater than {min}"
+    key.ValidationExclusiveMaximum -> "Must be less than {max}"
+    key.ValidationMultipleOf -> "Must be a multiple of {multiple}"
+    key.ValidationInvalidEnum -> "Value is not one of the allowed options"
+    key.ValidationPatternMismatch -> "Does not match the required format"
+    key.ValidationMinItems -> "At least {min} item(s) required"
+    key.ValidationMaxItems -> "At most {max} item(s) allowed"
+    key.ValidationUniqueItems -> "Items must be unique"
+  }
+}

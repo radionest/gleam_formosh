@@ -7,6 +7,8 @@ import formosh/fields/value_display
 import formosh/form/model.{type FormModel}
 import formosh/form/path.{type FieldPath}
 import formosh/form/union_resolver
+import formosh/i18n.{type Messages}
+import formosh/i18n/key
 import formosh/schema/properties
 import formosh/schema/types.{type SchemaProperty, type Value}
 import formosh/schema/ui_resolver
@@ -27,8 +29,10 @@ pub type CollapseOptions {
 
 /// Parse the collapse settings out of an `ui:options` bag. Every key is
 /// optional and a wrong-typed value falls back to its default, so a malformed
-/// UiSchema degrades to "feature off" rather than failing the render.
-pub fn options(bag: Dict(String, Value)) -> CollapseOptions {
+/// UiSchema degrades to "feature off" rather than failing the render. The
+/// default label comes from the message catalogue; an explicit
+/// `collapseCompletedLabel` still wins.
+pub fn options(bag: Dict(String, Value), messages: Messages) -> CollapseOptions {
   CollapseOptions(
     enabled: case dict.get(bag, "collapseCompleted") {
       Ok(types.BooleanValue(b)) -> b
@@ -36,7 +40,7 @@ pub fn options(bag: Dict(String, Value)) -> CollapseOptions {
     },
     label: case dict.get(bag, "collapseCompletedLabel") {
       Ok(types.StringValue(s)) -> s
-      _ -> "Collapse completed"
+      _ -> i18n.t(messages, key.CollapseCompleted)
     },
     summary_fields: case dict.get(bag, "summaryFields") {
       Ok(types.ArrayValue(xs)) ->
@@ -76,6 +80,7 @@ pub fn incomplete_rows(
         item_schema,
         types.ArrayValue(items),
         selected,
+        model.messages,
       )
       |> list.filter_map(fn(err) { row_index(array_path, err.field) })
       |> set.from_list
@@ -141,6 +146,7 @@ pub fn summary_values(
   selected: List(#(FieldPath, Int)),
   fields: List(String),
   show_readonly_fields: Bool,
+  messages: Messages,
 ) -> List(String) {
   let resolved =
     union_resolver.resolve_effective_property(
@@ -177,6 +183,7 @@ pub fn summary_values(
                 prop,
                 value,
                 show_readonly_fields,
+                messages,
               )
             {
               option.Some(text) -> Ok(text)
@@ -216,6 +223,7 @@ fn entry(
   prop: SchemaProperty,
   value: Value,
   show_readonly_fields: Bool,
+  messages: Messages,
 ) -> option.Option(String) {
   let field_path = list.append(row_path, [path.PropertySegment(name)])
   let hints = ui_resolver.resolve_hints(ui_schema, field_path)
@@ -259,6 +267,7 @@ fn entry(
                 prop,
                 hints,
                 option.Some(other),
+                messages,
               ))
           }
       }

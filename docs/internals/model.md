@@ -27,6 +27,7 @@ of it.
 | `ui_schema` | The parallel presentation tree — the only hint source since v0.11. |
 | `upload_base_url`, `upload_states` | Image-upload plumbing. |
 | `validator` | The optional cross-field validator (`with_validator`). |
+| `messages` | The message catalogue (`i18n.Messages`) every built-in string is looked up through — override first, then the locale dictionary. Errors store the materialised text, so a locale or override change must re-run validation. |
 | `swipe_drag`, `swipe_hide_answered`, `swipe_exiting` | Transient swipe-review state; view-only, never touches `values` or validation. |
 | `array_collapse_off`, `array_rows_expanded` | Array-collapse view state, path-keyed like `touched_fields`. |
 

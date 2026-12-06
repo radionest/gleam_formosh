@@ -2,6 +2,7 @@ import formosh/fields/array_collapse
 import formosh/form/model
 import formosh/form/path.{ArraySegment, PropertySegment}
 import formosh/form/update
+import formosh/i18n
 import formosh/schema/parser
 import formosh/schema/properties
 import formosh/schema/types
@@ -27,14 +28,15 @@ pub fn options_read_every_key_test() {
     hints_for(
       "{\"zones\":{\"ui:options\":{\"collapseCompleted\":true,\"collapseCompletedLabel\":\"Сворачивать заполненные\",\"summaryFields\":[\"zone_id\",\"label\"]}}}",
     )
-  let opts = array_collapse.options(hints.options)
+  let opts = array_collapse.options(hints.options, i18n.default())
   opts.enabled |> should.be_true
   opts.label |> should.equal("Сворачивать заполненные")
   opts.summary_fields |> should.equal(["zone_id", "label"])
 }
 
 pub fn options_default_when_absent_test() {
-  let opts = array_collapse.options(hints_for("{\"zones\":{}}").options)
+  let opts =
+    array_collapse.options(hints_for("{\"zones\":{}}").options, i18n.default())
   opts.enabled |> should.be_false
   opts.label |> should.equal("Collapse completed")
   opts.summary_fields |> should.equal([])
@@ -45,7 +47,7 @@ pub fn options_ignore_wrong_types_test() {
     hints_for(
       "{\"zones\":{\"ui:options\":{\"collapseCompleted\":\"yes\",\"collapseCompletedLabel\":7,\"summaryFields\":\"label\"}}}",
     )
-  let opts = array_collapse.options(hints.options)
+  let opts = array_collapse.options(hints.options, i18n.default())
   opts.enabled |> should.be_false
   opts.label |> should.equal("Collapse completed")
   opts.summary_fields |> should.equal([])
@@ -56,7 +58,7 @@ pub fn options_drop_non_string_summary_entries_test() {
     hints_for(
       "{\"zones\":{\"ui:options\":{\"summaryFields\":[\"label\",3,\"state\"]}}}",
     )
-  array_collapse.options(hints.options).summary_fields
+  array_collapse.options(hints.options, i18n.default()).summary_fields
   |> should.equal(["label", "state"])
 }
 
@@ -323,6 +325,7 @@ fn summary_of_with_ui(
     [],
     fields,
     True,
+    i18n.default(),
   )
 }
 
@@ -560,6 +563,7 @@ fn summary_of_suppression(
     [],
     fields,
     show_readonly_fields,
+    i18n.default(),
   )
 }
 

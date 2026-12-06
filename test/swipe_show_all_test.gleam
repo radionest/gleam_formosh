@@ -78,7 +78,7 @@ pub fn toggle_visible_in_review_summary_test() {
       UpdateFieldPath(path_a, types.StringValue("positive")),
     )
   let html = render_model(schema, m1)
-  html |> string.contains("Все зоны просмотрены") |> should.be_true
+  html |> string.contains("All zones reviewed") |> should.be_true
   // …and the toggle is still reachable to switch back to show-all.
   html |> string.contains("Скрывать отвеченные") |> should.be_true
 }

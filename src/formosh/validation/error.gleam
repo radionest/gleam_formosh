@@ -5,6 +5,7 @@
 // `formosh/form/path`).
 
 import formosh/form/path.{type FieldPath}
+import formosh/i18n
 import formosh/validation/messages.{type ValidationFailure}
 
 /// A validation error for a specific field.
@@ -19,14 +20,17 @@ pub type ValidationError {
 /// Build a `ValidationError` from a `ValidationFailure`.
 ///
 /// Derives both `message` and `rule` from the failure variant, keeping the
-/// rendered text and JSON Schema keyword in sync by construction.
+/// rendered text and JSON Schema keyword in sync by construction. The text
+/// is materialised here — later locale/override changes only reach text that
+/// has not been built yet.
 pub fn from_failure(
+  catalogue: i18n.Messages,
   field_path: FieldPath,
   failure: ValidationFailure,
 ) -> ValidationError {
   ValidationError(
     field: field_path,
-    message: messages.format(failure),
+    message: messages.format(catalogue, failure),
     rule: messages.rule_of(failure),
   )
 }

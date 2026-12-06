@@ -1,6 +1,7 @@
 import formosh/fields/field_common
 import formosh/form/model
 import formosh/form/path.{PropertySegment}
+import formosh/i18n
 import formosh/schema/types
 import formosh/schema/ui_schema
 import formosh/validation/error
@@ -131,6 +132,7 @@ fn parent_ctx_with(
     is_disabled: is_disabled,
     is_readonly: is_readonly,
     hints: types.empty_hints(),
+    messages: i18n.default(),
   )
 }
 
@@ -308,6 +310,7 @@ pub fn make_child_ctx_value_extracted_from_child_path_test() {
       is_disabled: False,
       is_readonly: False,
       hints: types.empty_hints(),
+      messages: i18n.default(),
     )
   let child =
     field_common.make_child_ctx(

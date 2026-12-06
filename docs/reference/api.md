@@ -72,12 +72,35 @@ formosh.parse_ui_schema(json_string: String) -> Result(UiSchema, ParseError)
 formosh.with_validator(
   config, validator: fn(FormModel) -> List(ValidationError)
 ) -> FormConfig
+
+// Localization (built-in UI strings + validation messages)
+formosh.with_locale(config, locale: i18n.Locale) -> FormConfig
+formosh.with_messages(config, overrides: Dict(key.Key, String)) -> FormConfig
 ```
 
 See [Configuration](../guides/configuration.md) for prose on each, and
 [Schema Keywords](schema-keywords.md) for what the schema-driven validation
 covers. Cross-field validation semantics (precedence, gating, cost) are
 spelled out in the `with_validator` doc comment in `src/formosh.gleam`.
+
+> **Breaking change (0.12.0).** Built-in strings that were Russian are now
+> English by default: the array "Add item" / "Remove" buttons and the
+> swipe-review "← Back" / "Mark remaining as …" / "All zones reviewed"
+> texts. All user-facing strings — buttons, widget labels, submit results,
+> the validation messages — now come from a message catalogue; pick a
+> locale with `with_locale` (or the web component's `locale` attribute) and
+> override individual keys with `with_messages` — see
+> [Localization](../guides/localization.md). `FormConfig`, `FormModel` and
+> `FieldRenderCtx` each gained a `messages: i18n.Messages` field, so code
+> constructing those records by hand must add it —
+> `formosh/i18n.default()` (English, no overrides) is the new default.
+> Direct calls into the lower layers changed shape too: the validators
+> (`formosh/schema/validator`, `formosh/validation/field_requirements`)
+> and the renderer helpers (`formosh/fields/value_display`,
+> `formosh/fields/array_collapse`, `formosh/fields/swipe_review`,
+> `formosh/form/union_resolver`) take the catalogue as their last
+> argument; `error.from_failure` (`formosh/validation/error`) and
+> `messages.format` (`formosh/validation/messages`) take it first.
 
 ## Reading form state
 
@@ -122,6 +145,9 @@ an HTML attribute on `<formosh-form>`):
 | `component.upload_base_url(String)` | `upload-base-url` | image upload base |
 | `component.ui_schema(UiSchema)` | `ui-schema` | `with_ui_schema` (an `upload` survives only beside `ImageUploadWidget`, as in the parser) |
 | `component.ui_schema_string(String)` | `ui-schema` | `with_ui_schema_json` |
+| `component.locale(String)` | `locale` | `"en"` (default) / `"ru"` — see [Localization](../guides/localization.md) |
+| `component.messages(Dict(Key, String))` | `messages` | `with_messages`, keys serialised via `key.to_string`; the set replaces any previous overrides |
+| `component.messages_string(String)` | `messages` | raw JSON object of catalogue-name → text overrides |
 | `component.on_submit(fn(Result(String, String)) -> msg)` | — | `formosh-submit` listener; `Ok(body)` on success / `Error(message)` on failure, decoded from the `{status, data\|error}` detail |
 | `component.on_change(fn(Dict(String, Value)) -> msg)` | — | `formosh-change` listener; decodes `detail.values` into a real `Dict(String, Value)` |
 | `component.on_validate(fn(Bool) -> msg)` | — | listens for `formosh-validate`, which is **never emitted** — a no-op today (see `ROADMAP.md`) |
@@ -290,6 +316,7 @@ pub type FormConfig {
     initial_values: Dict(String, Value),
     ui_schema: UiSchema,
     validator: Option(Validator(FormModel)),
+    messages: i18n.Messages,
   )
 }
 ```
@@ -400,6 +427,8 @@ or `formosh.FormModel` will **not** compile:
 | `UiSchema` | `formosh/schema/ui_schema` |
 | `LayoutNode` + constructors (`LeafNode`, `RowNode`, `GroupNode`) | `formosh/schema/ui_schema` |
 | `value_to_json` | `formosh/form/json_utils` |
+| `Locale` + constructors (`En`, `Ru`), `Messages`, `default()` | `formosh/i18n` |
+| `Key` + variants (`FormSubmit`, `ValidationRequired`, …) | `formosh/i18n/key` |
 
 (Ergonomic wrapper constructors on the root module are a candidate
 improvement — see `ROADMAP.md`.)

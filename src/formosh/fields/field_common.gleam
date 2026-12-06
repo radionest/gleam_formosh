@@ -3,6 +3,7 @@
 import formosh/fields/value_display
 import formosh/form/model.{type FormModel, type FormMsg, UpdateFieldPath}
 import formosh/form/path
+import formosh/i18n
 import formosh/schema/types.{type RenderHints}
 import formosh/schema/ui_resolver
 import formosh/validation/error.{type ValidationError}
@@ -276,9 +277,10 @@ pub fn extract_boolean_value(value: Option(types.Value)) -> Bool {
 /// Bundles the values every field renderer needs: where the field lives
 /// (`path`), what schema describes it (`property`), its current value, the
 /// three behavioural flags the parent decides (`is_required`, `is_disabled`,
-/// `is_readonly`), and the presentation hints (`hints`) that pick a widget
-/// and feed widget-specific options. Children build their own ctx via
-/// `make_field_ctx` / `make_child_ctx`.
+/// `is_readonly`), the presentation hints (`hints`) that pick a widget
+/// and feed widget-specific options, and the message catalogue
+/// (`messages`) every built-in string is looked up through. Children
+/// build their own ctx via `make_field_ctx` / `make_child_ctx`.
 ///
 /// **When adding a field here:** also propagate it explicitly in
 /// `make_child_ctx` (the inheritance rule must be picked deliberately —
@@ -297,6 +299,7 @@ pub type FieldRenderCtx {
     is_disabled: Bool,
     is_readonly: Bool,
     hints: types.RenderHints,
+    messages: i18n.Messages,
   )
 }
 
@@ -330,6 +333,7 @@ pub fn make_field_ctx(
     is_disabled: is_disabled || option.unwrap(hints.disabled, False),
     is_readonly: is_readonly || option.unwrap(hints.readonly, False),
     hints: hints,
+    messages: model.messages,
   )
 }
 
@@ -369,6 +373,7 @@ pub fn make_child_ctx(
       || child_prop.read_only
       || option.unwrap(hints.readonly, False),
     hints: hints,
+    messages: parent.messages,
   )
 }
 

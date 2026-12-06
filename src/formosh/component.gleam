@@ -2,6 +2,7 @@
 // This module provides a Lustre component that can be embedded in applications
 // with configurable submission endpoint and other properties.
 
+import formosh/i18n/key.{type Key}
 import formosh/internal/component_core as core
 import formosh/schema/serializer
 import formosh/schema/types.{type JsonSchema, type Value}
@@ -9,6 +10,7 @@ import formosh/schema/ui_schema.{type UiSchema}
 import gleam/dict
 import gleam/dynamic/decode
 import gleam/json
+import gleam/list
 import lustre
 import lustre/attribute.{type Attribute}
 import lustre/component
@@ -58,6 +60,10 @@ pub fn register() -> Result(Nil, lustre.Error) {
       }),
       // Listen for ui-schema changes (JSON string)
       component.on_attribute_change("ui-schema", core.parse_ui_schema_attr),
+      // Listen for locale changes ("en", "ru")
+      component.on_attribute_change("locale", core.parse_locale_attr),
+      // Listen for messages overrides (JSON object string)
+      component.on_attribute_change("messages", core.parse_messages_attr),
       // Listen for `validator` JS property — embedder sets
       // `element.validator = (values) => [...]` on the DOM node.
       component.on_property_change(
@@ -165,6 +171,34 @@ pub fn ui_schema(ui_schema: UiSchema) -> Attribute(msg) {
     "ui-schema",
     json.to_string(serializer.ui_schema_to_json(ui_schema)),
   )
+}
+
+/// Set the UI language: `"en"` (default) or `"ru"`. Unknown values warn and
+/// fall back to English; removing the attribute restores the default.
+pub fn locale(value: String) -> Attribute(msg) {
+  attribute.attribute("locale", value)
+}
+
+/// Override built-in UI strings — the typed counterpart of
+/// `messages_string`, mirroring `schema` / `formosh.with_messages`. Keys
+/// serialise via `formosh/i18n/key.to_string`; the set REPLACES any previous
+/// overrides.
+pub fn messages(overrides: dict.Dict(Key, String)) -> Attribute(msg) {
+  attribute.attribute(
+    "messages",
+    json.object(
+      list.map(dict.to_list(overrides), fn(pair) {
+        #(key.to_string(pair.0), json.string(pair.1))
+      }),
+    )
+      |> json.to_string,
+  )
+}
+
+/// Set the messages overrides as a JSON string attribute
+/// (`'{"validation.required": "..."}'`).
+pub fn messages_string(json: String) -> Attribute(msg) {
+  attribute.attribute("messages", json)
 }
 
 /// Listen for form submission results (`formosh-submit`). The handler

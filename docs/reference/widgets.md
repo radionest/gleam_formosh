@@ -252,8 +252,11 @@ the sliders and the fields that keep their number input — is collected in
 ## Boolean fields
 
 Rendered as a Yes/No radio group, not a checkbox — the explicit No matters
-for tri-state clarity. (A toggle renderer exists in `boolean_field.gleam`
-but is not yet reachable via `ui:widget` — see `ROADMAP.md`.)
+for tri-state clarity. The Yes/No labels come from the message catalogue
+(English by default; `locale="ru"` renders Да/Нет) — see
+[Localization](../guides/localization.md). (A toggle renderer exists in
+`boolean_field.gleam` but is not yet reachable via `ui:widget` — see
+`ROADMAP.md`.)
 
 ## Array fields
 
@@ -485,7 +488,8 @@ object property instead.
 
 When the whole form is in review mode (`read-only="true"` on the web
 component — there is no library-side builder for it), rendering switches wholesale to
-`readonly_field`: enums show their label, booleans show Yes/No, nested
+`readonly_field`: enums show their label, booleans show Yes/No (locale-driven
+like everywhere else — see [Localization](../guides/localization.md)), nested
 objects render as groups, arrays of flat objects render as **tables**, and
 `password`-format or `ui:widget: "password"` fields show a fixed
 `••••••••` mask instead of the stored value (an empty or unset password

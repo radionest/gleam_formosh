@@ -1,7 +1,7 @@
 ---
 type: guide
 title: "Configuration"
-description: "The FormConfig builder: submission modes, error visibility, readonly fields, initial values, UiSchema, and cross-field validation."
+description: "The FormConfig builder: submission modes, error visibility, readonly fields, initial values, UiSchema, cross-field validation, and localization."
 ---
 
 # Configuration
@@ -36,6 +36,7 @@ lustre.start(app, "#app", Nil)
 | `initial_values` | empty dict |
 | `ui_schema` | empty UiSchema |
 | `validator` | `None` |
+| `messages` | `i18n.default()` — English UI strings, no overrides (see [Localization](localization.md)) |
 
 Each `with_*` builder returns a new `FormConfig` with one field changed, so
 you can chain them in any order.
@@ -241,6 +242,15 @@ Behavior worth knowing:
 
 The web component exposes this via a `validator` JS property — see
 [Web Component](web-component.md).
+
+## Localization — `with_locale` / `with_messages`
+
+The built-in UI strings (buttons, widget labels, submit results) and the
+19 validation messages come from a message catalogue. Pick a locale with
+`with_locale(i18n.Ru)` — the typed counterpart of the web component's
+`locale` attribute — or override individual keys with `with_messages`.
+The full catalogue, placeholder rules, and what stays untranslated are in
+[Localization](localization.md).
 
 ## Putting it together
 

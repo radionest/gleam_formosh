@@ -18,6 +18,7 @@ import formosh/fields/value_display
 import formosh/form/model.{type FormModel, type FormMsg}
 import formosh/form/path.{ArraySegment, PropertySegment}
 import formosh/form/union_resolver
+import formosh/i18n
 import formosh/schema/properties
 import formosh/schema/types.{type RenderHints, type SchemaProperty, type Value}
 import formosh/schema/ui_resolver
@@ -45,7 +46,12 @@ pub fn render(ctx: FieldRenderCtx, model: FormModel) -> Element(FormMsg) {
         _ ->
           render_row(
             label_for(ctx),
-            value_display.display_value(ctx.property, ctx.hints, ctx.value),
+            value_display.display_value(
+              ctx.property,
+              ctx.hints,
+              ctx.value,
+              ctx.messages,
+            ),
           )
       }
   }
@@ -158,7 +164,7 @@ fn render_array(ctx: FieldRenderCtx, model: FormModel) -> Element(FormMsg) {
     ]
     _, Some(item_schema), False ->
       case scalar_object_columns(ctx, model, item_schema) {
-        Some(columns) -> [render_table(columns, items)]
+        Some(columns) -> [render_table(columns, items, ctx.messages)]
         None -> render_groups(ctx, model, item_schema, items)
       }
     _, None, _ -> [render_value_only(value_display.dash)]
@@ -181,6 +187,7 @@ fn checkbox_group_summary(
       item_schema,
       ui_resolver.resolve_hints(model.ui_schema, item_path),
       Some(item),
+      model.messages,
     )
   })
   |> string.join(", ")
@@ -237,6 +244,7 @@ fn is_scalar(property: SchemaProperty) -> Bool {
 fn render_table(
   columns: List(#(String, SchemaProperty, RenderHints)),
   items: List(Value),
+  messages: i18n.Messages,
 ) -> Element(FormMsg) {
   let header =
     html.tr(
@@ -256,7 +264,12 @@ fn render_table(
           let #(name, prop, col_hints) = col
           let cell = path.get_at_path(item, [PropertySegment(name)])
           html.td([attribute.attribute("part", "readonly-td")], [
-            html.text(value_display.display_value(prop, col_hints, cell)),
+            html.text(value_display.display_value(
+              prop,
+              col_hints,
+              cell,
+              messages,
+            )),
           ])
         }),
       )
@@ -301,6 +314,7 @@ fn render_groups(
             item_schema,
             ui_resolver.resolve_hints(model.ui_schema, item_path),
             Some(item),
+            model.messages,
           ),
         )
     }

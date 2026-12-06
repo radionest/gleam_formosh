@@ -116,7 +116,7 @@ fn render_radio_group(
             event.on_click(SelectUnionBranchPath(ctx.path, index)),
           ]),
           html.label([attribute.for(radio_id)], [
-            html.text(union_resolver.branch_label(member, index)),
+            html.text(union_resolver.branch_label(member, index, ctx.messages)),
           ]),
         ],
       )
@@ -151,7 +151,7 @@ fn render_select(
       let str_val = int.to_string(index)
       html.option(
         [attribute.value(str_val), attribute.selected(index == active)],
-        union_resolver.branch_label(member, index),
+        union_resolver.branch_label(member, index, ctx.messages),
       )
     }),
   )

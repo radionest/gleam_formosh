@@ -5,6 +5,8 @@
 
 import formosh/form/model.{type FormModel}
 import formosh/form/path.{type FieldPath, PropertySegment}
+import formosh/i18n.{type Messages}
+import formosh/i18n/key
 import formosh/schema/types.{type SchemaProperty, type Value}
 import gleam/dict.{type Dict}
 import gleam/list
@@ -164,21 +166,47 @@ fn by_region(zones: List(Zone)) -> List(#(String, List(Zone))) {
 }
 
 /// Label for the "hide answered" view toggle, read from
-/// `ui:options.hideAnsweredLabel` (default `"Hide answered"`).
-pub fn hide_answered_label(options: Dict(String, Value)) -> String {
+/// `ui:options.hideAnsweredLabel` (default: the `swipe.hideAnswered`
+/// catalogue text).
+pub fn hide_answered_label(
+  options: Dict(String, Value),
+  messages: Messages,
+) -> String {
   case dict.get(options, "hideAnsweredLabel") {
     Ok(types.StringValue(s)) -> s
-    _ -> "Hide answered"
+    _ -> i18n.t(messages, key.SwipeHideAnswered)
   }
 }
 
 /// Parse the gesture binding from a `ui:options` bag, falling back to generic
-/// placeholder labels (`Yes`/`No`/`Skip`) when a key is missing from `ui:options`.
-pub fn gesture_config(options: Dict(String, Value)) -> GestureConfig {
+/// placeholder labels (`swipe.answerYes`/`answerNo`/`answerSkip`) when a key
+/// is missing from `ui:options`. An explicit per-branch label still wins.
+pub fn gesture_config(
+  options: Dict(String, Value),
+  messages: Messages,
+) -> GestureConfig {
   GestureConfig(
-    right: choice(options, "swipeRight", "positive", "Yes", "danger"),
-    left: choice(options, "swipeLeft", "negative", "No", "ok"),
-    button: choice(options, "button", "inaccessible", "Skip", "muted"),
+    right: choice(
+      options,
+      "swipeRight",
+      "positive",
+      i18n.t(messages, key.SwipeAnswerYes),
+      "danger",
+    ),
+    left: choice(
+      options,
+      "swipeLeft",
+      "negative",
+      i18n.t(messages, key.SwipeAnswerNo),
+      "ok",
+    ),
+    button: choice(
+      options,
+      "button",
+      "inaccessible",
+      i18n.t(messages, key.SwipeAnswerSkip),
+      "muted",
+    ),
   )
 }
 

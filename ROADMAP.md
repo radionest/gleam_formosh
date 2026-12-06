@@ -463,17 +463,27 @@ the ui-schema alone (step 2); a consumer's project CSS needs no
 
 ## i18n
 
-**Goal.** Translated labels and error messages.
+**Goal.** Translated labels, error messages, and every other built-in
+user-facing string (form chrome, widget labels, submit results).
 
-**Scope:** S. **Breaking:** no.
+**Scope:** S. **Breaking:** yes, for Gleam consumers — `FormConfig`,
+`FormModel` and `FieldRenderCtx` gained a `messages` field and the
+validators take the catalogue as their last argument, so construction
+without a `..` spread and direct validator calls need updating; strings
+that were Russian now default to English (see `docs/reference/api.md`).
 
-- [ ] `formosh.with_locale("ru")` — switches the built-in error dictionary
-- [ ] `formosh.with_messages(dict)` — custom overrides
+- [x] `formosh.with_locale(locale)` — switches the built-in dictionary;
+  the shipped API is typed (`i18n.En` / `i18n.Ru`), superseding this
+  sketch's `"ru"` string
+- [x] `formosh.with_messages(dict)` — custom overrides (each call
+  replaces the whole override set)
 - [ ] `errorMessage` keyword (Ajv extension): put
   `{ "errorMessage": { "minLength": "Too short" } }` right in the schema
-- [ ] Locales in the repo: en (default), ru; others via community PRs
+  (reserved — it would sit above the host overrides; not implemented)
+- [x] Locales in the repo: en (default), ru (draft); others via community PRs
 
-**Files:** `src/formosh/i18n/locales.gleam` (new); route
+**Files:** `src/formosh/i18n.gleam`, `src/formosh/i18n/key.gleam`,
+`src/formosh/i18n/en.gleam`, `src/formosh/i18n/ru.gleam` (new); route
 `validation/error.gleam` messages through the dictionary.
 
 **Acceptance:** all built-in errors translate with one line of config;

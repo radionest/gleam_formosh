@@ -7,6 +7,7 @@ import formosh/fields/field_common
 import formosh/fields/field_dispatcher
 import formosh/form/model.{FormModel}
 import formosh/form/path
+import formosh/i18n
 import formosh/schema/types
 import formosh/validation/error
 import gleam/dict
@@ -117,6 +118,7 @@ fn toggle_ctx(value: types.Value) -> field_common.FieldRenderCtx {
     is_disabled: False,
     is_readonly: False,
     hints: types.empty_hints(),
+    messages: i18n.default(),
   )
 }
 

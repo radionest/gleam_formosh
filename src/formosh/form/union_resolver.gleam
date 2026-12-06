@@ -16,6 +16,8 @@
 /// current value (scalar type match, then object key overlap), defaulting to
 /// 0. Nothing here writes back to `selected` — every function is pure.
 import formosh/form/path.{type FieldPath, PropertySegment}
+import formosh/i18n.{type Messages}
+import formosh/i18n/key
 import formosh/schema/conditional_resolver
 import formosh/schema/properties
 import formosh/schema/types.{
@@ -113,28 +115,35 @@ pub fn materialize_branch(prop: SchemaProperty, index: Int) -> SchemaProperty {
 /// Display label for a branch chooser option (design D7): the member's own
 /// `title` — already carrying a resolved `$defs` title by the time `$ref`
 /// resolution has run (`resolver.gleam` merges `option.or(referencing.title,
-/// referenced.title)`) — wins; otherwise the capitalized JSON Schema type
-/// name; otherwise `"Option N"` (1-based).
-pub fn branch_label(member: SchemaProperty, index: Int) -> String {
+/// referenced.title)`) — wins; otherwise the localized JSON Schema type name;
+/// otherwise the `union.option` text with a 1-based index.
+pub fn branch_label(
+  member: SchemaProperty,
+  index: Int,
+  messages: Messages,
+) -> String {
   case member.title {
     Some(title) -> title
     None ->
       case member.field_type {
-        Some(field_type) -> type_label(field_type)
-        None -> "Option " <> int.to_string(index + 1)
+        Some(field_type) -> type_label(field_type, messages)
+        None ->
+          i18n.tf(messages, key.UnionOption, [
+            #("n", int.to_string(index + 1)),
+          ])
       }
   }
 }
 
-fn type_label(field_type: FieldType) -> String {
+fn type_label(field_type: FieldType, messages: Messages) -> String {
   case field_type {
-    StringType -> "String"
-    NumberType -> "Number"
-    IntegerType -> "Integer"
-    BooleanType -> "Boolean"
-    ObjectType -> "Object"
-    ArrayType -> "Array"
-    NullType -> "Null"
+    StringType -> i18n.t(messages, key.UnionTypeString)
+    NumberType -> i18n.t(messages, key.UnionTypeNumber)
+    IntegerType -> i18n.t(messages, key.UnionTypeInteger)
+    BooleanType -> i18n.t(messages, key.UnionTypeBoolean)
+    ObjectType -> i18n.t(messages, key.UnionTypeObject)
+    ArrayType -> i18n.t(messages, key.UnionTypeArray)
+    NullType -> i18n.t(messages, key.UnionTypeNull)
   }
 }
 

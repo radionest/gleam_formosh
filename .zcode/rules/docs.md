@@ -17,6 +17,7 @@ say which mode they cover.
 | Install + first form (Gleam) | `docs/guides/quickstart.md` |
 | `FormConfig` builders, submission, cross-field validator | `docs/guides/configuration.md` |
 | `<formosh-form>` attributes + events | `docs/guides/web-component.md` |
+| Built-in strings, locales, overrides, the 60-key catalogue | `docs/guides/localization.md` |
 | `::part()` catalog, `data-*` state, `--formosh-*` tokens, cascade / `@layer formosh` | `docs/guides/styling.md` |
 | Public functions, types, imports cheat-sheet | `docs/reference/api.md` |
 | JSON Schema keyword support matrix | `docs/reference/schema-keywords.md` |

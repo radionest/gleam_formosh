@@ -6,6 +6,8 @@ import formosh/fields/layout
 import formosh/fields/readonly_field
 import formosh/form/model.{type FormModel, type FormMsg}
 import formosh/form/path
+import formosh/i18n
+import formosh/i18n/key
 import formosh/internal/stylesheet
 import formosh/schema/properties
 import formosh/schema/types
@@ -160,8 +162,8 @@ fn render_form_footer_content(model: FormModel) -> Element(FormMsg) {
         ],
         [
           html.text(case model.is_submitting {
-            True -> "Submitting..."
-            False -> "Submit"
+            True -> i18n.t(model.messages, key.FormSubmitting)
+            False -> i18n.t(model.messages, key.FormSubmit)
           }),
         ],
       ),
@@ -173,7 +175,7 @@ fn render_form_footer_content(model: FormModel) -> Element(FormMsg) {
           event.on_click(model.ResetForm),
           attribute.disabled(model.is_submitting),
         ],
-        [html.text("Reset")],
+        [html.text(i18n.t(model.messages, key.FormReset))],
       ),
     ],
   )
