@@ -138,6 +138,88 @@ pub fn key_round_trip_test() {
   })
 }
 
+// The exact default English text for every key, in `all_keys()` order —
+// a copy of `i18n/en.gleam`, not an import, so a future edit to default
+// output cannot pass silently.
+fn all_en_texts() -> List(String) {
+  [
+    "Submit",
+    "Submitting...",
+    "Reset",
+    "Add item",
+    "Remove",
+    "Yes",
+    "No",
+    "Select an option...",
+    "Add photo",
+    "Uploaded image",
+    "Uploading...",
+    "Collapse completed",
+    "← Back",
+    "Mark remaining as \"{label}\"",
+    "All zones reviewed",
+    "Yes",
+    "No",
+    "Skip",
+    "Hide answered",
+    "Option {n}",
+    "String",
+    "Number",
+    "Integer",
+    "Boolean",
+    "Object",
+    "Array",
+    "Null",
+    "Waiting for schema...",
+    "File too large: {size}MB (max {max}MB)",
+    "Upload failed: {status}",
+    "Server response missing 'url' field",
+    "Form validated successfully",
+    "GET method not yet supported",
+    "Unsupported HTTP method: {method}",
+    "Server error: {body}",
+    "HTTP error: {body}",
+    "Network connection failed",
+    "Invalid URL: {url}",
+    "Invalid response format",
+    "Invalid request body format",
+    "Unexpected response: {body}",
+    "This field is required",
+    "At least one image is required",
+    "Invalid image upload value",
+    "Must be at least {min} characters",
+    "Must be at most {max} characters",
+    "Invalid email address",
+    "Invalid URL",
+    "Must be a {expected}",
+    "Must be true or false",
+    "Must be at least {min}",
+    "Must be at most {max}",
+    "Must be greater than {min}",
+    "Must be less than {max}",
+    "Must be a multiple of {multiple}",
+    "Value is not one of the allowed options",
+    "Does not match the required format",
+    "At least {min} item(s) required",
+    "At most {max} item(s) allowed",
+    "Items must be unique",
+  ]
+}
+
+// Every key's default English text is pinned byte-for-byte.
+pub fn en_texts_pinned_test() {
+  let keys = all_keys()
+  let texts = all_en_texts()
+  list.length(keys) |> should.equal(list.length(texts))
+  let messages = i18n.default()
+  list.zip(keys, texts)
+  |> list.each(fn(pair) {
+    let #(key_pair, text) = pair
+    let #(variant, _) = key_pair
+    i18n.t(messages, variant) |> should.equal(text)
+  })
+}
+
 pub fn from_string_unknown_test() {
   key.from_string("nope.nothing") |> should.equal(Error(Nil))
 }
