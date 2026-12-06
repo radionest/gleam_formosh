@@ -1129,6 +1129,40 @@ fn handle_http_response(
   }
 }
 
+/// Map an upload FFI error code to user-facing text from the catalogue.
+///
+/// The JS FFI reports `tooLarge` / `failed` / `missingUrl` / `other` codes
+/// with a details list; formatting happens here, never in JS. `other` and
+/// unknown codes pass their first detail (the raw error message) through
+/// verbatim; a missing detail renders as `""` — the formatter is total.
+pub fn format_upload_error(
+  catalogue: i18n.Messages,
+  code: String,
+  details: List(String),
+) -> String {
+  case code {
+    "tooLarge" ->
+      i18n.tf(catalogue, key.UploadTooLarge, [
+        #("size", detail_at(details, 0)),
+        #("max", detail_at(details, 1)),
+      ])
+    "failed" ->
+      i18n.tf(catalogue, key.UploadFailed, [
+        #("status", detail_at(details, 0)),
+      ])
+    "missingUrl" -> i18n.t(catalogue, key.UploadMissingUrl)
+    _ -> detail_at(details, 0)
+  }
+}
+
+/// The `index`th detail, or `""` when the list is shorter.
+fn detail_at(details: List(String), index: Int) -> String {
+  case list.drop(details, index) {
+    [detail, ..] -> detail
+    [] -> ""
+  }
+}
+
 /// Create an effect that opens the file picker and dispatches upload lifecycle messages.
 fn create_upload_effect(
   model: FormModel,
@@ -1163,8 +1197,14 @@ fn create_upload_effect(
             dispatch(image_msg(ImageCompleted(field_path, temp_id, server_url)))
             Nil
           },
-          fn(temp_id, error) {
-            dispatch(image_msg(ImageFailed(field_path, temp_id, error)))
+          fn(temp_id, code, details) {
+            dispatch(
+              image_msg(ImageFailed(
+                field_path,
+                temp_id,
+                format_upload_error(model.messages, code, details),
+              )),
+            )
             Nil
           },
         )

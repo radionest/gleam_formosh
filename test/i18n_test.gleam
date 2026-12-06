@@ -1,3 +1,4 @@
+import formosh/form/update
 import formosh/i18n
 import formosh/i18n/key
 import gleam/dict
@@ -187,4 +188,41 @@ pub fn parse_clean_object_test() {
     Ok(dict.from_list([#(key.FormSubmit, "Go"), #(key.FormReset, "Clear")])),
   )
   warning |> should.equal(None)
+}
+
+// Upload FFI codes map to catalogue keys; the English output is identical
+// to the text the JS FFI used to build inline.
+pub fn format_upload_error_english_test() {
+  update.format_upload_error(i18n.default(), "tooLarge", ["5", "2"])
+  |> should.equal("File too large: 5MB (max 2MB)")
+  update.format_upload_error(i18n.default(), "failed", ["500"])
+  |> should.equal("Upload failed: 500")
+  update.format_upload_error(i18n.default(), "missingUrl", [])
+  |> should.equal("Server response missing 'url' field")
+}
+
+// `other` — and any unknown code — passes the raw message through.
+pub fn format_upload_error_other_passthrough_test() {
+  update.format_upload_error(i18n.default(), "other", ["Network failure"])
+  |> should.equal("Network failure")
+  update.format_upload_error(i18n.default(), "whatever", ["mystery"])
+  |> should.equal("mystery")
+}
+
+// A missing detail renders as "" — the formatter is total.
+pub fn format_upload_error_missing_details_test() {
+  update.format_upload_error(i18n.default(), "other", []) |> should.equal("")
+  update.format_upload_error(i18n.default(), "tooLarge", ["5"])
+  |> should.equal("File too large: 5MB (max MB)")
+  update.format_upload_error(i18n.default(), "failed", [])
+  |> should.equal("Upload failed: ")
+}
+
+// The ru locale renders the same codes from its own dictionary.
+pub fn format_upload_error_ru_test() {
+  let messages = i18n.for_locale(i18n.Ru)
+  update.format_upload_error(messages, "tooLarge", ["5", "2"])
+  |> should.equal("Файл слишком большой: 5 МБ (макс. 2 МБ)")
+  update.format_upload_error(messages, "missingUrl", [])
+  |> should.equal("В ответе сервера отсутствует поле 'url'")
 }

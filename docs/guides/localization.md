@@ -159,10 +159,14 @@ column lists the shipped Russian dictionary, which is a draft.
 | `upload.failed` | `UploadFailed` | `{status}` | Upload failed: {status} | Ошибка загрузки: {status} |
 | `upload.missingUrl` | `UploadMissingUrl` | | Server response missing 'url' field | В ответе сервера отсутствует поле 'url' |
 
-The `upload.*` keys are in the catalogue, but the image-upload widget's
-upload errors still come from its JavaScript FFI in English — wiring the
-widget to these keys is planned follow-up work. Overriding them has no
-visible effect yet.
+The image-upload widget's JavaScript FFI reports errors as codes with a
+details list instead of English text: `tooLarge` carries the file and max
+sizes in MB, `failed` the HTTP status, `missingUrl` nothing, and `other`
+the raw error message. `update.format_upload_error` maps each code to its
+`upload.*` key and substitutes the details from the catalogue at the
+`create_upload_effect` boundary; `other` — and any unknown code — passes
+the raw message through verbatim. Overriding an `upload.*` key changes
+what the widget shows.
 
 ### Submit result (10)
 

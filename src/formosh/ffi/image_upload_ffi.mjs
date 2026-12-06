@@ -1,3 +1,7 @@
+// Error contract: onError(tempId, code, details) where code is one of
+// "tooLarge" | "failed" | "missingUrl" | "other". Codes are formatted into
+// user-facing text on the Gleam side (update.format_upload_error), never here.
+
 export function openFilePicker(accept, maxFileSize, uploadUrl, onStarted, onUploaded, onError) {
   const input = document.createElement("input");
   input.type = "file";
@@ -8,7 +12,10 @@ export function openFilePicker(accept, maxFileSize, uploadUrl, onStarted, onUplo
 
     if (maxFileSize > 0 && file.size > maxFileSize) {
       const tempId = crypto.randomUUID();
-      onError(tempId, `File too large: ${(file.size / 1048576).toFixed(1)}MB (max ${(maxFileSize / 1048576).toFixed(1)}MB)`);
+      onError(tempId, "tooLarge", [
+        (file.size / 1048576).toFixed(1),
+        (maxFileSize / 1048576).toFixed(1),
+      ]);
       return;
     }
 
@@ -25,14 +32,25 @@ export function openFilePicker(accept, maxFileSize, uploadUrl, onStarted, onUplo
       credentials: "include",
     })
       .then((r) => {
-        if (!r.ok) throw new Error(`Upload failed: ${r.status}`);
+        if (!r.ok) {
+          onError(tempId, "failed", [String(r.status)]);
+          return null;
+        }
         return r.json();
       })
       .then((data) => {
-        if (!data.url) throw new Error("Server response missing 'url' field");
+        if (data === null) return;
+        if (!data.url) {
+          onError(tempId, "missingUrl", []);
+          return;
+        }
         onUploaded(tempId, data.url);
       })
-      .catch((err) => onError(tempId, err.message));
+      .catch((err) =>
+        onError(tempId, "other", [
+          err instanceof Error ? err.message : String(err),
+        ]),
+      );
   };
   input.click();
 }
