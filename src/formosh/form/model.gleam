@@ -359,16 +359,21 @@ pub fn reset(model: FormModel) -> FormModel {
   // materialize `resolved_schema` through the same wrapper every other
   // recompute site uses (union resolution + conditionals) — with no stored
   // selection, each union node falls back to its branch-0 default (design
-  // D8) instead of staying raw.
+  // D8) instead of staying raw — and top arrays up once more against the
+  // resolved schema, as (re)initialisation does: an array that only a root
+  // `then` or a union branch reveals is absent from the raw schema, so the
+  // first pass cannot see it.
   let reset_values =
     defaults.apply_schema_defaults(model.schema.properties, ObjectValue([]))
     |> defaults.ensure_min_items(model.schema.properties, _, [])
   let resolved_schema =
     recompute_resolved_schema(model.schema, reset_values, [])
+  let values =
+    defaults.ensure_min_items(resolved_schema.properties, reset_values, [])
   FormModel(
     schema: model.schema,
     resolved_schema: resolved_schema,
-    values: reset_values,
+    values: values,
     errors: dict.new(),
     is_submitting: False,
     is_dirty: False,
